@@ -16,7 +16,7 @@ function terminate(child,signal){
   if(!child.pid)return;
   try { if(process.platform!=='win32')process.kill(-child.pid,signal); else terminateWindowsTree(child,signal) } catch {}
 }
-export async function runCommand(command,args,{cwd,log,stderrLog,timeoutMs,shouldStop=()=>false,env=childEnvironment()}){
+export async function runCommand(command,args,{cwd,log,stderrLog,timeoutMs,shouldStop=()=>false,env=childEnvironment(),input,onSpawn}){
   return await new Promise(resolve=>{
     const fd=fs.openSync(log,'a',0o600);
     let errFd=fd;
@@ -53,7 +53,10 @@ export async function runCommand(command,args,{cwd,log,stderrLog,timeoutMs,shoul
     }
     try{
       const resolved=resolveInvocation(command,args,{cwd,env});
-      child=spawn(resolved.command,resolved.args,{cwd,env,stdio:['ignore',fd,errFd],shell:false,detached:posix,windowsHide:true});
+      child=spawn(resolved.command,resolved.args,{cwd,env,stdio:[input===undefined?'ignore':'pipe',fd,errFd],shell:false,detached:posix,windowsHide:true});
+      if(child.pid)onSpawn?.(child.pid);
+      // A child may exit before reading its whole prompt; its exit code tells the story.
+      if(input!==undefined){child.stdin.on('error',()=>{});child.stdin.end(input)}
       child.on('error',e=>finish(null,null,'launch failed: '+e.message));
       child.on('close',(code,signal)=>finish(code,signal));
     }catch(e){finish(null,null,'launch failed: '+e.message);return}

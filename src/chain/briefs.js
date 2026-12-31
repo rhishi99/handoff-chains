@@ -1,0 +1,128 @@
+// A chain is a folder: chain.yaml, optional _rules.md and _review.md, and one numbered Markdown brief per task.
+import fs from 'node:fs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import YAML from 'yaml';
+
+const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
+const defaults={version:1,model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,
+  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[]};
+const known=new Set([...Object.keys(defaults),'branch','base']);
+const isArgv=v=>Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='string'&&x);
+const fail=m=>{throw new Error('chain.yaml: '+m)};
+
+export function regex(text,what){try{return new RegExp(text)}catch{throw new Error(what+' is not a valid pattern: '+text)}}
+
+export function loadConfig(folder){
+  const file=path.join(folder,'chain.yaml');
+  if(!fs.existsSync(file))throw new Error('No chain.yaml in '+folder+'; create one with: handoff-chains init <folder>');
+  const raw=YAML.parse(fs.readFileSync(file,'utf8'),{maxAliasCount:0})??{};
+  if(typeof raw!=='object'||Array.isArray(raw))fail('expected settings');
+  for(const k of Object.keys(raw))if(!known.has(k))fail('unknown setting '+k);
+  const c={...defaults,...raw,name:path.basename(folder).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'chain'};
+  c.branch??='chain/'+c.name;
+  if(c.version!==1)fail('version must be 1');
+  for(const k of ['branch','model','effort'])if(typeof c[k]!=='string'||!c[k]||c[k].startsWith('-'))fail(k+' must be text');
+  if(c.base!==undefined&&(typeof c.base!=='string'||!c.base||c.base.startsWith('-')))fail('base must be a branch or commit');
+  if(['main','master'].includes(c.branch))fail('branch must not be '+c.branch+'; a chain works on its own branch');
+  if(!isArgv(c.agent))fail('agent must be a list, such as [claude]');
+  if(!Number.isInteger(c.handoffAt)||c.handoffAt<30000)fail('handoffAt must be a whole number of tokens, 30000 or more');
+  for(const k of ['stepMinutes','reviewMinutes'])if(!(typeof c[k]==='number'&&c[k]>0&&c[k]<=1440))fail(k+' must be between 0 and 1440');
+  for(const k of ['review','requireTests'])if(typeof c[k]!=='boolean')fail(k+' must be true or false');
+  for(const k of ['setup','checks','final'])if(!Array.isArray(c[k])||!c[k].every(isArgv))fail(k+' must be a list of commands, such as [[npm, test]]');
+  if(!Array.isArray(c.env)||!c.env.every(x=>/^[A-Za-z_]\w*$/.test(x)))fail('env must be a list of variable names');
+  regex(c.testFiles,'chain.yaml: testFiles');
+  if(!c.tests||typeof c.tests!=='object'||Array.isArray(c.tests))fail('tests must map a brief header to a command');
+  c.tests=Object.fromEntries(Object.entries(c.tests).map(([key,t])=>{
+    if(!/^[A-Z][A-Za-z]*$/.test(key)||['Commit','Allowed','Model'].includes(key))fail('tests.'+key+' is not a usable header name');
+    for(const k of Object.keys(t??{}))if(!['run','cwd','match','minutes'].includes(k))fail('unknown setting tests.'+key+'.'+k);
+    if(!isArgv(t?.run))fail('tests.'+key+'.run must be a list');
+    const cwd=path.posix.normalize(String(t.cwd??'.').replaceAll('\\','/')).replace(/\/$/,'');
+    if(path.posix.isAbsolute(cwd)||/^[A-Za-z]:/.test(cwd)||cwd.split('/').includes('..'))fail('tests.'+key+'.cwd must be inside the repository');
+    if(t.match!==undefined)regex(t.match,'chain.yaml: tests.'+key+'.match');
+    const minutes=t.minutes??10;
+    if(!(typeof minutes==='number'&&minutes>0&&minutes<=1440))fail('tests.'+key+'.minutes must be between 0 and 1440');
+    return [key,{run:t.run,cwd,match:t.match,minutes}];
+  }));
+  return c;
+}
+
+// Headers end at the first blank line. A later "Tests: ..." line is part of the task text.
+export function parseBrief(name,text,config){
+  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/),head={};
+  let i=0;
+  for(;i<lines.length&&lines[i].trim();i++){
+    const m=/^([A-Z][A-Za-z]*):\s*(.*)$/.exec(lines[i]);
+    if(!m)throw new Error(name+': line '+(i+1)+' is not a "Name: value" header; leave a blank line before the task text');
+    if(!['Commit','Allowed','Model'].includes(m[1])&&!Object.hasOwn(config.tests,m[1]))throw new Error(name+': unknown header '+m[1]+' (add it under tests: in chain.yaml)');
+    if(head[m[1]]!==undefined)throw new Error(name+': header '+m[1]+' is given twice');
+    head[m[1]]=m[2].trim();
+  }
+  if(!head.Commit)throw new Error(name+': needs a "Commit: message" header on top');
+  if(!lines.slice(i).join('').trim())throw new Error(name+': has no task text');
+  if(head.Model!==undefined&&!/^[A-Za-z0-9][\w.:\/-]*$/.test(head.Model))throw new Error(name+': Model is not valid');
+  if(head.Allowed!==undefined){if(!head.Allowed)throw new Error(name+': Allowed is empty');regex(head.Allowed,name+': Allowed')}
+  const tests={};
+  for(const key of Object.keys(config.tests)){
+    tests[key]=(head[key]??'').split(/\s+/).filter(Boolean);
+    for(const p of tests[key])if(!/^[^-][^\s"'`]*$/.test(p)||!/[./]/.test(p))throw new Error(name+': '+key+' must list test files, found "'+p+'"');
+  }
+  return {name,text,commit:head.Commit,allowed:head.Allowed,model:head.Model??config.model,tests,hash:createHash('sha256').update(text).digest('hex')};
+}
+
+export function readBriefs(folder,config){
+  const briefs=[],errors=[];
+  for(const file of fs.readdirSync(folder).filter(f=>/^\d[\w.-]*\.md$/.test(f)).sort()){
+    const name=file.slice(0,-3),text=fs.readFileSync(path.join(folder,file),'utf8');
+    try{briefs.push(parseBrief(name,text,config))}catch(e){errors.push(e.message)}
+  }
+  return {briefs,errors};
+}
+
+export const RULES=`You are the implementer in an unattended run. Nobody can answer questions. Work only in the current directory.
+- Do only the task below, with the smallest change that fully solves it. Match the surrounding code.
+- Check each claim in the task against the code first. Never invent work.
+- Write or update a test that fails without your change. Never delete, skip or weaken an existing test.
+- Run only the tests that cover your change. The runner does the final check.
+- Run commands in the foreground. Do not leave servers or background jobs running.
+- Do not commit, stage, stash, switch branch, push or change git settings. Leave the change in the working tree; the runner commits it.
+- Do not read or print secrets. Do not claim a result you did not see.
+- End with at most 10 lines: the cause, what changed, and what you tested.
+`;
+export const REVIEW=`You are the reviewer in an unattended run. Read only: do not edit, stage, commit or push. The tests already passed.
+Read the change with \`git diff --cached\` and the code it connects to. Look for real defects only: behaviour that differs from the task or
+breaks something else, data exposed to the wrong person, a failure shown as success, a test that was weakened or proves nothing. Skip style.
+For each finding give the file, the line, the input that breaks it, and the wrong result.
+The last line must be your verdict: the word VERDICT, a colon, a space, then PASS or FIX. Use FIX only for a real defect. Write it once.
+`;
+export function promptFile(folder,file,fallback){
+  const p=path.join(folder,file);
+  return fs.existsSync(p)?fs.readFileSync(p,'utf8'):fallback;
+}
+
+export function initFolder(folder){
+  if(fs.existsSync(path.join(folder,'chain.yaml')))throw new Error('chain.yaml already exists in '+folder);
+  fs.mkdirSync(folder,{recursive:true});
+  const put=(f,t)=>{const p=path.join(folder,f);if(!fs.existsSync(p))fs.writeFileSync(p,t)};
+  put('chain.yaml',`version: 1
+model: sonnet
+effort: medium
+# Start a fresh session when one reaches this many tokens of context.
+handoffAt: 130000
+# Commands run without a shell. Prepare a new worktree once:
+# setup: [[npm, ci]]
+# Turn a brief header into a test command. Files named in the header are added to it.
+# "match" also adds test files the agent changed.
+# tests:
+#   Tests: {run: [node, --test], cwd: ., match: '\\.test\\.js$'}
+# Run after every task, and once at the end:
+# checks: [[npm, test]]
+# final: [[npm, run, build]]
+`);
+  put('_rules.md',RULES);put('_review.md',REVIEW);
+  put('01-example.md.txt',`Commit: fix(cart): total includes the delivery fee
+Allowed: ^(src/cart|test/cart)
+
+The cart total in src/cart/total.js leaves out the delivery fee. Add it, with a test for an order that has a fee and one that does not.
+`);
+}
