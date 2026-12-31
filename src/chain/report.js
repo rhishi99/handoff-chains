@@ -6,7 +6,12 @@ const k=n=>n?Math.round(n/1000)+'k':'-';
 export function summary(state){
   const steps=Object.values(state.steps),count=x=>steps.filter(s=>s.status===x).length;
   return {name:state.name,status:state.status,message:state.message,branch:state.branch,worktree:state.worktree,landed:count('landed'),parked:count('parked'),blocked:count('blocked'),
-    alreadyDone:count('already-done'),pending:count('pending')+count('running'),sessions:steps.reduce((n,s)=>n+s.sessions,0),largestContext:Math.max(0,...steps.map(s=>s.peak)),outputTokens:steps.reduce((n,s)=>n+s.output,0),limitWaits:state.limits.length};
+    alreadyDone:count('already-done'),pending:count('pending')+count('running'),sessions:steps.reduce((n,s)=>n+s.sessions,0),largestContext:Math.max(0,...steps.map(s=>s.peak)),pushError:state.push?.error??null,outputTokens:steps.reduce((n,s)=>n+s.output,0),limitWaits:state.limits.length};
+}
+function pushLines(state,config){
+  const saved=state.push?.remote===config.push?Object.keys(state.push?.saved??{}):[],error=config.push&&state.push?.error;
+  if(!saved.length&&!error)return ['Nothing was pushed.'];
+  return [...(saved.length?['Pushed to `'+config.push+'`: '+saved.map(b=>'`'+b+'`').join(', ')+'.']:[]),...(error?['Last push FAILED, newer work is only on this computer: '+cell(error)]:[])];
 }
 export function reportText(state,config){
   const t=summary(state),lines=['# Chain '+state.name+': '+state.status,'',
@@ -18,7 +23,7 @@ export function reportText(state,config){
   for(const f of state.final??[])lines.push('','Final check `'+f.command+'`: '+(f.ok?'passed':'FAILED'));
   lines.push('',t.sessions+' sessions. Largest context: '+k(t.largestContext)+' tokens (new session at '+k(config.handoffAt)+'). Usage-limit waits: '+t.limitWaits+'.',
     'Started '+state.startedAt+'. Updated '+new Date().toISOString()+'.','',
-    'Nothing was pushed. Review branch `'+state.branch+'` in `'+state.worktree+'`, then push it yourself.','');
+    ...pushLines(state,config),'Review branch `'+state.branch+'` in `'+state.worktree+'`, then merge it yourself.','');
   return lines.join('\n');
 }
 export function writeReport(dir,state,config){

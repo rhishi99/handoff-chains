@@ -1,4 +1,4 @@
-// Git work for one chain: its own linked worktree and branch, with pushing switched off for everything it starts.
+// Git work for one chain: its own linked worktree and branch, with pushing switched off for every process it starts.
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -7,10 +7,15 @@ import {resolveTrustedNative} from '../platform.js';
 
 const EXTRA=['CLAUDE_CONFIG_DIR','CLAUDE_CODE_GIT_BASH_PATH','PROGRAMFILES','PROGRAMFILES(X86)','PROGRAMW6432','PROGRAMDATA','COMMONPROGRAMFILES','PUBLIC','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE','OS','SHELL'];
 let exe;
-const run=(cwd,args,env)=>execFileSync(exe??=resolveTrustedNative('git'),args,{cwd,env,encoding:'utf8',maxBuffer:64*1024*1024,timeout:600000,stdio:['ignore','pipe','pipe'],windowsHide:true}).trimEnd();
+const run=(cwd,args,env,timeout=600000)=>execFileSync(exe??=resolveTrustedNative('git'),args,{cwd,env,encoding:'utf8',maxBuffer:64*1024*1024,timeout,stdio:['ignore','pipe','pipe'],windowsHide:true}).trimEnd();
 const cleanEnv=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.toUpperCase().startsWith('GIT_')));
 export function git(cwd,...args){
   try{return run(cwd,args,cleanEnv())}
+  catch(e){throw new Error('git '+args[0]+' failed: '+String(e.stderr||e.message).trim().split('\n').slice(-3).join(' ').slice(0,400))}
+}
+/** For commands that talk to a remote: nobody is there to answer a login prompt, and a dead network must not hang the chain. */
+export function gitRemote(cwd,...args){
+  try{return run(cwd,args,{...cleanEnv(),GIT_TERMINAL_PROMPT:'0',GCM_INTERACTIVE:'never'},120000)}
   catch(e){throw new Error('git '+args[0]+' failed: '+String(e.stderr||e.message).trim().split('\n').slice(-3).join(' ').slice(0,400))}
 }
 const real=p=>{const r=fs.realpathSync.native(p);return process.platform==='win32'?r.toLowerCase():r};

@@ -4,6 +4,7 @@ import {spawn} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {initFolder,loadConfig,readBriefs} from './briefs.js';
 import {parseUntil,readState,runChain,stateDir} from './runner.js';
+import {pushUrls} from './push.js';
 import {reportText,summary} from './report.js';
 
 export const chainUsage=`Chains (a folder of briefs):
@@ -12,7 +13,8 @@ export const chainUsage=`Chains (a folder of briefs):
   handoff-chains run <folder> --allow-agent [--until 08:00] [--worktree <path>] [--repo <path>] [--detach] [--json]
   handoff-chains status <folder> [--json]
   handoff-chains stop <folder>
-Run the same command again to continue. Each chain commits to its own branch and worktree and never pushes.`;
+Run the same command again to continue. Each chain commits to its own branch and worktree.
+With push: origin in chain.yaml it also saves that branch to the remote after every task. It never pushes the default branch.`;
 
 /** True when the command is about a chain folder rather than a workflow file or run ID. */
 export function isChainCommand([cmd,...rest]){
@@ -35,7 +37,8 @@ export async function chainCommand(raw){
   const folder=path.resolve(pos[0]);
   if(cmd==='init'){initFolder(folder);console.log('Created '+folder+'\nWrite one brief per task (rename 01-example.md.txt to 01-example.md to start), then: handoff-chains check '+pos[0]);return}
   if(cmd==='check'){
-    const {briefs,errors}=readBriefs(folder,loadConfig(folder));
+    const config=loadConfig(folder),{briefs,errors}=readBriefs(folder,config);
+    if(config.push)try{pushUrls(folder,config.push)}catch(e){errors.push(e.message)}
     for(const b of briefs)console.log('ok   '+b.name+'  '+b.commit);
     for(const e of errors)console.log('BAD  '+e);
     if(errors.length||!briefs.length)process.exitCode=1;
@@ -52,8 +55,9 @@ export async function chainCommand(raw){
   if(fs.existsSync(path.join(folder,'STOP')))throw new Error('Remove '+path.join(folder,'STOP')+' first');
   const until=flags.until?parseUntil(flags.until):undefined;
   if(flags.detach){
-    const {errors}=readBriefs(folder,loadConfig(folder));
+    const config=loadConfig(folder),{errors}=readBriefs(folder,config);
     if(errors.length)throw new Error('Fix these briefs first:\n  '+errors.join('\n  '));
+    if(config.push)pushUrls(path.resolve(flags.repo??folder),config.push);
     fs.mkdirSync(stateDir(folder),{recursive:true});fs.writeFileSync(path.join(stateDir(folder),'.gitignore'),'*\n');
     const log=path.join(stateDir(folder),'runner.log'),fd=fs.openSync(log,'a');
     const args=raw.filter(x=>x!=='--detach'),at=args.indexOf('--until');

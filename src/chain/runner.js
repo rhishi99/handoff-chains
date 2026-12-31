@@ -6,6 +6,7 @@ import {atomicJson,lockRun,pidAlive} from '../state.js';
 import {loadConfig,readBriefs,promptFile,RULES,REVIEW} from './briefs.js';
 import {runAgent} from './agent.js';
 import {git,guardedEnvironment,openWorktree,Tree} from './worktree.js';
+import {Pusher,pushUrls} from './push.js';
 import {writeReport} from './report.js';
 
 const MAX_SESSIONS=4,AGENT_ERRORS=3,MINUTE=60000;
@@ -42,6 +43,7 @@ export async function runChain(folder,{repo:repoArg,worktree,until,sleep=ms=>new
   if(!first.briefs.length)throw new Error('No briefs in '+folder+'; add files such as 01-first-task.md');
   const repo=git(path.resolve(repoArg??folder),'rev-parse','--show-toplevel'),dir=stateDir(folder);
   const target=path.resolve(worktree??readState(folder)?.worktree??path.join(repo,'..',path.basename(repo)+'-'+config.name));
+  if(config.push)pushUrls(repo,config.push);
   const wt=openWorktree(repo,target,config),unlock=lock(wt.gitDir);
   try{
     fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'.gitignore'),'*\n');
@@ -53,12 +55,21 @@ class Chain{
   constructor(o){
     Object.assign(this,o);
     this.tree=new Tree(o.wt.root,o.config.branch);
+    this.pusher=o.config.push?new Pusher(o.wt.root,o.config.push):null;
     this.state=readState(o.folder)??{version:1,name:o.config.name,branch:o.config.branch,startedAt:new Date().toISOString(),steps:{},limits:[],setup:false,calls:0};
     if(this.state.branch!==o.config.branch)throw new Error('This folder already ran on branch '+this.state.branch+'; use a new folder for a new branch');
     Object.assign(this.state,{worktree:o.wt.root,until:o.until??null,status:'running',message:null,invalid:[]});
   }
   say(text){const d=new Date(),line='['+new Date(d-d.getTimezoneOffset()*MINUTE).toISOString().slice(0,19).replace('T',' ')+'] '+text;fs.appendFileSync(path.join(this.dir,'chain.log'),line+'\n');if(!this.quiet)console.log(line)}
   save(){atomicJson(path.join(this.dir,'state.json'),this.state);writeReport(this.dir,this.state,this.config)}
+  /** Save finished work to the remote, if the owner asked for that. */
+  push(){
+    if(!this.pusher)return;
+    const {pushed,error}=this.pusher.save(this.state);
+    if(pushed.length)this.say('pushed to '+this.config.push+': '+pushed.join(', '));
+    if(error)this.say('push FAILED, the work is only on this computer: '+error);
+    if(pushed.length||error)this.save();
+  }
   left(){return this.until?this.until-Date.now():Infinity}
   stopping(){return this.signal?.aborted||fs.existsSync(path.join(this.folder,'STOP'))}
   check(margin=MINUTE){
@@ -104,11 +115,11 @@ class Chain{
       this.tree.restore('HEAD');
     }catch(e){
       s.status=e instanceof Pause?e.status:'failed';s.message=e.message;
-      this.say(s.status+': '+e.message);this.save();
+      this.say(s.status+': '+e.message);this.save();this.push();
       if(!(e instanceof Pause))throw e;
       return s;
     }
-    this.say('chain '+s.status);this.save();return s;
+    this.say('chain '+s.status);this.save();this.push();return s;
   }
 
   /** After a crash: true when the leftover work belongs to the step that was running. */
@@ -236,7 +247,8 @@ class Chain{
       catch(e){why='The commit was refused: '+e.message}
     }
     if(!result){tree.stage(base);result={status:end,branch:tree.park(brief.name,base),note:why}}
+    if(result.branch)(s.parked??=[]).push(result.branch);
     Object.assign(step,{commit:null,branch:null},result);step.passes++;s.current=null;
-    this.say(brief.name+' '+step.status+(step.commit?' '+step.commit:'')+(step.note?' - '+step.note:''));this.save();
+    this.say(brief.name+' '+step.status+(step.commit?' '+step.commit:'')+(step.note?' - '+step.note:''));this.save();this.push();
   }
 }

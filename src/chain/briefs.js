@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import YAML from 'yaml';
+import {git} from './worktree.js';
 
 const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
 const defaults={version:1,model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,
-  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[]};
+  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[],push:false};
 const known=new Set([...Object.keys(defaults),'branch','base']);
 const isArgv=v=>Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='string'&&x);
 const fail=m=>{throw new Error('chain.yaml: '+m)};
@@ -25,6 +26,7 @@ export function loadConfig(folder){
   for(const k of ['branch','model','effort'])if(typeof c[k]!=='string'||!c[k]||c[k].startsWith('-'))fail(k+' must be text');
   if(c.base!==undefined&&(typeof c.base!=='string'||!c.base||c.base.startsWith('-')))fail('base must be a branch or commit');
   if(['main','master'].includes(c.branch))fail('branch must not be '+c.branch+'; a chain works on its own branch');
+  if(c.push!==false&&(typeof c.push!=='string'||!/^[\w][\w.\/-]*$/.test(c.push)))fail('push must be false or the name of a remote, such as origin');
   if(!isArgv(c.agent))fail('agent must be a list, such as [claude]');
   if(!Number.isInteger(c.handoffAt)||c.handoffAt<30000)fail('handoffAt must be a whole number of tokens, 30000 or more');
   for(const k of ['stepMinutes','reviewMinutes'])if(!(typeof c[k]==='number'&&c[k]>0&&c[k]<=1440))fail(k+' must be between 0 and 1440');
@@ -103,12 +105,16 @@ export function promptFile(folder,file,fallback){
 export function initFolder(folder){
   if(fs.existsSync(path.join(folder,'chain.yaml')))throw new Error('chain.yaml already exists in '+folder);
   fs.mkdirSync(folder,{recursive:true});
+  let remote='';try{remote=git(folder,'remote').split(/\r?\n/).includes('origin')?'origin':''}catch{} // not in a repository yet
   const put=(f,t)=>{const p=path.join(folder,f);if(!fs.existsSync(p))fs.writeFileSync(p,t)};
   put('chain.yaml',`version: 1
 model: sonnet
 effort: medium
 # Start a fresh session when one reaches this many tokens of context.
 handoffAt: 130000
+# After every task, save this chain's own branches to a remote, so a dead computer does not lose them.
+# Never the default branch, never forced. false keeps everything on this computer.
+push: ${remote||'false'}
 # Commands run without a shell. Prepare a new worktree once:
 # setup: [[npm, ci]]
 # Turn a brief header into a test command. Files named in the header are added to it.
