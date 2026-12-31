@@ -1,0 +1,10 @@
+version: 1
+name: analysis
+steps:
+  - id: extract
+    type: mock
+    scope: [reports/extract.md]
+  - id: summarize
+    type: mock
+    dependsOn: [extract]
+    scope: [reports/summary.md]

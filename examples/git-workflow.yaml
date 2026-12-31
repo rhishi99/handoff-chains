@@ -1,0 +1,26 @@
+# Run in a clean, committed Git repository. Writes only to detached worktrees.
+version: 1
+name: git-workflow
+maxParallel: 2
+budget: {maxAttempts: 8, timeoutMs: 60000}
+steps:
+  - id: write-answer
+    type: shell
+    command: node
+    args: ['-e', "require('fs').writeFileSync('chain-answer.txt','42\\n')"]
+    scope: [chain-answer.txt]
+    gates:
+      - command: node
+        args: ['-e', "if(require('fs').readFileSync('chain-answer.txt','utf8')!=='42\\n')process.exit(1)"]
+  - id: evidence
+    type: shell
+    command: node
+    args: ['-e', "console.log(require('fs').readFileSync('chain-answer.txt','utf8').trim())"]
+    writes: false
+    dependsOn: [write-answer]
+  - id: signoff
+    type: approval
+    dependsOn: [evidence]
+  - id: finish
+    type: mock
+    dependsOn: [signoff]

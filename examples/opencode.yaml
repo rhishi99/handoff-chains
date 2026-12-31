@@ -1,0 +1,13 @@
+# Explicitly choose an installed, authorized model (replace the placeholder).
+# No provider is installed automatically; no free/paid availability is assumed.
+version: 1
+name: opencode-check
+budget: {maxAttempts: 1, timeoutMs: 120000}
+steps:
+  - id: inspect
+    type: agent
+    provider: opencode
+    model: opencode/replace-with-available-model
+    prompt: "Reply with exactly HANDOFF_CHAIN_OK. Do not edit files or call tools."
+    writes: false
+    timeoutMs: 90000

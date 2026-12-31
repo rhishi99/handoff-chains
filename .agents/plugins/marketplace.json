@@ -1,0 +1,12 @@
+{
+  "name": "handoff-chains-local",
+  "interface": {"displayName": "Handoff Chains (local)"},
+  "plugins": [
+    {
+      "name": "handoff-chains",
+      "source": {"source": "local", "path": "./plugins/handoff-chains"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Developer Tools"
+    }
+  ]
+}

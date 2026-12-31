@@ -1,0 +1,25 @@
+version: 1
+name: verified-local-qwen-fix
+budget:
+  maxAttempts: 2
+  timeoutMs: 120000
+steps:
+  - id: implement
+    type: agent
+    provider: command
+    command: python3
+    args: ['-B', 'safe_local_agent.py']
+    prompt: 'Fix the function add(a,b) so it returns their sum, not the difference.'
+    scope: ['calc.py']
+    timeoutMs: 60000
+    gates:
+      - command: python3
+        args: ['-B', 'check.py']
+  - id: verify
+    type: shell
+    command: python3
+    args: ['-B', 'check.py']
+    scope: ['calc.py']
+    writes: false
+    dependsOn: ['implement']
+    timeoutMs: 20000

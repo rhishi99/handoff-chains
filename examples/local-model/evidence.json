@@ -1,0 +1,12 @@
+{
+  "evidence_kind": "sanitized observed run; no logs, workspace paths, secrets, binaries or weights",
+  "handoff_chains_commit": "0ac2ac9a17ea56dbd93f241e1e6f469548b795ef",
+  "handoff_chains_version": "0.1.0",
+  "runtime": {"name":"llama.cpp", "version":"1.2.0-dev", "build":"b13842", "commit":"627e27c65", "cpu_only":true, "artifact_sha256":"77d2cc20229571c4cbd219449eff19c3e3cd19bb414bff5e78327c066fbe22f4", "publisher_checksum_verified":true},
+  "model": {"name":"Qwen2.5-Coder-1.5B-Instruct-GGUF", "quantization":"Q4_K_M", "revision":"f86cb2c1fa58255f8052cc32aeede1b7482d4361", "license":"Apache-2.0", "sha256":"cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046", "publisher_checksum_verified":true, "inference":"local loopback only", "api_key_required":false},
+  "fixture": {"base":"5cba05c945d25393a38dc9b53aaf8d24bac2dc41", "before":"def add(a, b):\n    return a - b\n", "red_test_exit_code":1, "red_test_error":"AssertionError", "original_head_unchanged":true, "original_checkout_clean":true},
+  "run": {"id":"verified-local-qwen-fix-myami3ml-3e84a6cd", "status":"complete", "attempts":2, "active_wall_time_ms":2231, "active_wall_time_scope":"recorded run execution; excludes runtime download and server startup", "started":"2026-12-30T21:04:27.385Z", "finished":"2026-12-30T21:04:29.616Z", "steps":{"implement":{"status":"complete", "attempts":1, "commit":"9c45ad8e2e6567b7e3dc4952f31a212081e8ec3d", "gate":{"exit_code":0, "assertions_passed":3}}, "verify":{"status":"complete", "attempts":1, "writes":false, "commit":null, "exit_code":0, "assertions_passed":3}}, "counts":{"complete":2,"failed":0,"parked":0}},
+  "response": {"model":"qwen-coder-local", "raw_json":{"replacement":"def add(a, b):\n    return a + b"}, "finish_reason":"stop", "prompt_tokens":103, "completion_tokens":25, "total_tokens":128, "validated_exact_ast_before_write":true, "changed_file":"calc.py", "after":"def add(a, b):\n    return a + b\n"},
+  "resource_observations":{"cloud_cpu_cores":9,"cloud_memory_gib":9.7,"prior_direct_smoke_server_rss_kib":2016428,"integration_prompt_tokens_per_second":98.46,"integration_generation_tokens_per_second":26.96},
+  "opencode_comparison":{"version":"1.19.6","anonymous_catalog_count":12,"hosted_model":"opencode/hy4-flash-free","hosted_live_result":"Provider free usage limit reached; canceled, exit 130; no fixture update","local_agent_result":"Connected to local model, printed a tool-call description rather than executing a tool; exit 0, no tool_use event, fixture unchanged; not a passing edit"}
+}

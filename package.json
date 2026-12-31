@@ -1,0 +1,35 @@
+{
+  "name": "handoff-chains",
+  "version": "0.1.0",
+  "description": "Local, provider-neutral durable task chains with explicit permissions",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "handoff-chains": "bin/handoff-chains.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "examples",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "tools",
+    "skills",
+    "assets",
+    ".claude-plugin",
+    ".agents/plugins",
+    "plugins"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start": "node bin/handoff-chains.js",
+    "verify:package": "node tools/verify-package.mjs"
+  },
+  "dependencies": {
+    "yaml": "2.9.1"
+  }
+}

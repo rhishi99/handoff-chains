@@ -1,0 +1,12 @@
+version: 1
+name: failure-demo
+steps:
+  - id: fail
+    type: mock
+    maxAttempts: 2
+    mock: {failAttempts: 2}
+  - id: blocked
+    type: mock
+    dependsOn: [fail]
+  - id: independent
+    type: mock

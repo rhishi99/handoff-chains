@@ -1,0 +1,13 @@
+version: 1
+name: composed
+maxParallel: 2
+steps:
+  - id: begin
+    type: mock
+  - id: analysis
+    type: chain
+    workflow: children/analysis.yaml
+    dependsOn: [begin]
+  - id: review
+    type: approval
+    dependsOn: [analysis]

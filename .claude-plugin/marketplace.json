@@ -1,0 +1,8 @@
+{
+  "name": "handoff-chains-marketplace",
+  "description": "Local development source for Handoff Chains skills.",
+  "owner": {"name": "rhishi99"},
+  "plugins": [
+    {"name": "handoff-chains", "source": "./", "description": "Plan and inspect local, resumable task chains."}
+  ]
+}

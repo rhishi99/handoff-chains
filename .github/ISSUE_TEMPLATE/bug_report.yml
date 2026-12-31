@@ -1,0 +1,19 @@
+name: Bug report
+description: Report a reproducible task-chain failure
+title: "[Bug]: "
+body:
+  - type: input
+    id: version
+    attributes: {label: Handoff Chains version and OS, description: Output of handoff-chains doctor --json with private details removed}
+    validations: {required: true}
+  - type: textarea
+    id: description
+    attributes: {label: Expected and actual behavior}
+    validations: {required: true}
+  - type: textarea
+    id: reproduction
+    attributes: {label: Minimal synthetic workflow and reproduction commands, description: Redact secrets and private repository data}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: Step states and relevant sanitized logs}

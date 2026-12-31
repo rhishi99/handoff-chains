@@ -1,0 +1,8 @@
+{
+  "name": "handoff-chains",
+  "version": "0.1.0",
+  "description": "Author, validate and run local resumable coding-agent task chains with explicit verification and human review.",
+  "author": {"name": "rhishi99"},
+  "license": "MIT",
+  "keywords": ["coding-agents", "agent-workflows", "task-runner", "local-first", "verification", "handoff"]
+}

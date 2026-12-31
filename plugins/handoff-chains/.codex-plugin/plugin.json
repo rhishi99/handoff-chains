@@ -1,0 +1,14 @@
+{
+  "name": "handoff-chains",
+  "version": "0.1.0",
+  "description": "Define and inspect local task-chain workflows for coding agents.",
+  "author": {"name": "rhishi99"},
+  "license": "MIT",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Handoff Chains",
+    "shortDescription": "Run and verify local coding-agent workflows",
+    "longDescription": "Create, validate and inspect versioned local workflows with dependency ordering, explicit scopes, deterministic gates and human approvals. The plugin supplies a skill; the Handoff Chains CLI must be installed separately in the execution environment. It does not connect to hosted services or publish changes automatically.",
+    "category": "Developer Tools"
+  }
+}

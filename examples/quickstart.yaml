@@ -1,0 +1,28 @@
+version: 1
+name: quickstart
+maxParallel: 2
+budget:
+  maxAttempts: 10
+  timeoutMs: 60000
+steps:
+  - id: plan
+    type: mock
+    scope: [plan.txt]
+    mock: {output: "Plan ready", delayMs: 100}
+  - id: prepare
+    type: mock
+    dependsOn: [plan]
+    scope: [a.txt]
+    mock: {output: "Prepare completed"}
+  - id: verify
+    type: mock
+    dependsOn: [plan]
+    scope: [b.txt]
+    mock: {output: "Verification simulated"}
+  - id: review
+    type: approval
+    dependsOn: [prepare, verify]
+  - id: finish
+    type: mock
+    dependsOn: [review]
+    mock: {output: "Chain complete"}

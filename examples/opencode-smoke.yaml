@@ -1,0 +1,31 @@
+# Opt-in live provider smoke; run ONLY in a disposable committed Git fixture.
+# Model availability/pricing changes; verify the current no-login free list.
+version: 1
+name: opencode-smoke
+maxParallel: 1
+budget:
+  maxAttempts: 2
+  timeoutMs: 240000
+steps:
+  - id: write-fixture
+    type: agent
+    provider: opencode
+    model: opencode/hy4-flash-free
+    prompt: "In the assigned fixture checkout, create only smoke.txt with the exact text CHAIN_OK followed by one newline. Do not read unrelated files, run commands, or modify other files. Report the created filename and stop."
+    writes: true
+    scope: [smoke.txt]
+    timeoutMs: 120000
+    maxAttempts: 1
+    gates:
+      - command: node
+        args:
+          - -e
+          - "const fs=require('node:fs'); if (fs.readFileSync('smoke.txt','utf8') !== 'CHAIN_OK\\n') process.exit(1); console.log('exact fixture verified');"
+  - id: verify-fixture
+    type: shell
+    dependsOn: [write-fixture]
+    command: node
+    args:
+      - -e
+      - "const fs=require('node:fs'); if (fs.readFileSync('smoke.txt','utf8') !== 'CHAIN_OK\\n') process.exit(1); console.log('dependency artifact verified');"
+    writes: false
