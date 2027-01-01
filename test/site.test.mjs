@@ -76,3 +76,24 @@ test('site: prepare() accepts the site',()=>{
   assert.equal(made.length,pages.length);
  }finally{rmSync(root,{recursive:true,force:true})}
 });
+
+test('site: without scripts, controls that need them are hidden',()=>{
+ const index=read('index.html');
+ assert.match(index,/<\/style><noscript><style>button,\.play,\.js\{display:none\}<\/style><\/noscript><\/head>/);
+ assert.match(index,/<span class="js">Drag the slider [^<]*<\/span>/);
+});
+
+test('site: commands and flags do not wrap inside a name',()=>{
+ const index=read('index.html');
+ assert.match(index,/\.nw,td code\{white-space:nowrap\}/);
+ assert.match(index,/chains\/night <span class="nw">--allow-agent<\/span><\/p>/);
+ assert.match(index,/<pre id="cmd">git clone https:\/\/github\.com\/rhishi99\/<wbr><span class="nw">handoff-chains<\/span>/);
+});
+
+// Three browsers starting at once can take more than the 10 s limit for other actions to load the first page.
+test('site: the browser check gives a page load longer than a click',()=>{
+ const check=readFileSync(new URL('../tools/check-site.py',import.meta.url),'utf8');
+ const limit=pattern=>Number(check.match(pattern)?.[1]);
+ assert.ok(limit(/page\.goto\(base \+ name, timeout=(\d+)\)/)>=30000);
+ assert.equal(limit(/context\.set_default_timeout\((\d+)\)/),10000);
+});
