@@ -50,7 +50,7 @@ ${mark(...L.mark)}${SAY.map((s,k)=>`<text class="${id}s${k===7?` ${id}l`:''}" st
 }
 const B=(x,t,s)=>({x,y:60,w:172,h:136,t,s,tx:x+86,ty:92,mid:1});
 const wide=()=>build('fw',{w:1160,h:432,fs:17,fn:14.5,say:25,sy:404,
-  box:{in:{x:24,y:36,w:172,h:236,t:'Your task folder',tx:110,ty:68,mid:1},run:B(256,'Claude Code','new session each time'),test:B(488,'Your tests','run by the tool'),rev:B(720,'Review','by a second session'),land:{x:952,y:36,w:184,h:236,t:'One Git branch',tx:1044,ty:68,mid:1},aside:{x:488,y:262,w:172,h:92,t:'Set aside for you',tx:574,ty:290,mid:1}},
+  box:{in:{x:24,y:36,w:172,h:236,t:'Your task folder',tx:110,ty:68,mid:1},run:B(256,'Claude Code','new session each time'),test:B(488,'Your tests','run by the tool'),rev:B(720,'Review','if you ask for it'),land:{x:952,y:36,w:184,h:236,t:'One Git branch',tx:1044,ty:68,mid:1},aside:{x:488,y:262,w:172,h:92,t:'Set aside for you',tx:574,ty:290,mid:1}},
   place:(p,i)=>p==='in'?[110,104+i*42]:p==='land'?[1044,112+(i>2?2:i)*48]:p==='aside'?[574,322]:[{run:342,test:574,rev:806}[p],160],
   arrows:[['M200 128H250'],['M432 114H482'],['M664 128H714'],['M896 128H946'],['M574 200V256','fwd']],fix:'M482 172H438',notes:[[590,236,'still fails','start'],[460,222,'one repair']],mark:[646,74]});
 const H=(y,t,s)=>({x:44,y,w:304,h:72,t,s,tx:60,ty:y+31});

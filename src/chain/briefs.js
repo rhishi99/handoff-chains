@@ -6,9 +6,12 @@ import YAML from 'yaml';
 import {git} from './worktree.js';
 
 const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
-const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,
+const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:false,startup:'light',routes:{},
   setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[],push:false};
-const known=new Set([...Object.keys(defaults),'branch','base']);
+const known=new Set([...Object.keys(defaults),'branch','base','helper']);
+const HEADERS=['Commit','Allowed','Model','Route','Review'];
+// What a route leaves out comes from the chain's own model and effort. agy has no default model names.
+const ROUTES={claude:{code:{},ui:{effort:'high'},light:{model:'haiku',effort:'low'},review:{}},agy:{code:{},ui:{},light:{},review:{}}};
 // Claude Code's short names, which agy does not know.
 const CLAUDE_ALIAS=/^(sonnet|opus|haiku|fable)$/i;
 const isArgv=v=>Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='string'&&x);
@@ -31,8 +34,23 @@ export function loadConfig(folder){
     if(CLAUDE_ALIAS.test(c.model))fail('model '+c.model+' is a Claude Code name; run `agy models` to list agy names');
     c.agent=raw.agent??['agy'];
   }
+  c.helper??=c.provider==='claude'?'haiku':false;
+  if(c.helper!==false&&(typeof c.helper!=='string'||!/^[A-Za-z0-9][\w.:\/-]*$/.test(c.helper)))fail('helper must be false or a model name');
+  if(c.provider==='agy'&&c.helper)fail('helper works with Claude Code only');
+  if(!['light','full'].includes(c.startup))fail('startup must be light or full');
   if(c.version!==1)fail('version must be 1');
   for(const k of ['branch','model','effort'])if(typeof c[k]!=='string'||!c[k]||c[k].startsWith('-'))fail(k+' must be text');
+  if(!c.routes||typeof c.routes!=='object'||Array.isArray(c.routes))fail('routes must map a name to a model and effort');
+  for(const [name,r] of Object.entries(c.routes)){
+    if(!/^[a-z][a-z0-9-]*$/.test(name))fail('routes.'+name+' is not a usable name');
+    if(!r||typeof r!=='object'||Array.isArray(r))fail('routes.'+name+' must have a model, an effort or both');
+    for(const [k,v] of Object.entries(r)){
+      if(!['model','effort'].includes(k))fail('unknown setting routes.'+name+'.'+k);
+      if(typeof v!=='string'||!/^[A-Za-z0-9][\w.:\/-]*$/.test(v))fail('routes.'+name+'.'+k+' must be text');
+    }
+    if(c.provider==='agy'&&(/xhigh/i.test(r.model??'')||CLAUDE_ALIAS.test(r.model??'')))fail('routes.'+name+'.model is not an allowed agy model');
+  }
+  c.routes=Object.fromEntries(Object.entries({...ROUTES[c.provider],...c.routes}).map(([name,r])=>[name,{model:c.model,effort:c.effort,...ROUTES[c.provider][name],...r}]));
   if(c.base!==undefined&&(typeof c.base!=='string'||!c.base||c.base.startsWith('-')))fail('base must be a branch or commit');
   if(['main','master'].includes(c.branch))fail('branch must not be '+c.branch+'; a chain works on its own branch');
   if(c.push!==false&&(typeof c.push!=='string'||!/^[\w][\w.\/-]*$/.test(c.push)))fail('push must be false or the name of a remote, such as origin');
@@ -45,7 +63,7 @@ export function loadConfig(folder){
   regex(c.testFiles,'chain.yaml: testFiles');
   if(!c.tests||typeof c.tests!=='object'||Array.isArray(c.tests))fail('tests must map a brief header to a command');
   c.tests=Object.fromEntries(Object.entries(c.tests).map(([key,t])=>{
-    if(!/^[A-Z][A-Za-z]*$/.test(key)||['Commit','Allowed','Model'].includes(key))fail('tests.'+key+' is not a usable header name');
+    if(!/^[A-Z][A-Za-z]*$/.test(key)||HEADERS.includes(key))fail('tests.'+key+' is not a usable header name');
     for(const k of Object.keys(t??{}))if(!['run','cwd','match','minutes'].includes(k))fail('unknown setting tests.'+key+'.'+k);
     if(!isArgv(t?.run))fail('tests.'+key+'.run must be a list');
     const cwd=path.posix.normalize(String(t.cwd??'.').replaceAll('\\','/')).replace(/\/$/,'');
@@ -65,7 +83,7 @@ export function parseBrief(name,text,config){
   for(;i<lines.length&&lines[i].trim();i++){
     const m=/^([A-Z][A-Za-z]*):\s*(.*)$/.exec(lines[i]);
     if(!m)throw new Error(name+': line '+(i+1)+' is not a "Name: value" header; leave a blank line before the task text');
-    if(!['Commit','Allowed','Model'].includes(m[1])&&!Object.hasOwn(config.tests,m[1]))throw new Error(name+': unknown header '+m[1]+' (add it under tests: in chain.yaml)');
+    if(!HEADERS.includes(m[1])&&!Object.hasOwn(config.tests,m[1]))throw new Error(name+': unknown header '+m[1]+' (add it under tests: in chain.yaml)');
     if(head[m[1]]!==undefined)throw new Error(name+': header '+m[1]+' is given twice');
     head[m[1]]=m[2].trim();
   }
@@ -75,12 +93,15 @@ export function parseBrief(name,text,config){
   if(config.provider==='agy'&&/xhigh/i.test(head.Model??''))throw new Error(name+': Model must not be an xhigh one with provider agy');
   if(config.provider==='agy'&&CLAUDE_ALIAS.test(head.Model??''))throw new Error(name+': Model is a Claude Code name, not an agy one');
   if(head.Allowed!==undefined){if(!head.Allowed)throw new Error(name+': Allowed is empty');regex(head.Allowed,name+': Allowed')}
+  const route=head.Route??'code';
+  if(route==='review'||!Object.hasOwn(config.routes,route))throw new Error(name+': unknown Route '+route+'; use one of '+Object.keys(config.routes).filter(r=>r!=='review').join(', '));
+  if(head.Review!==undefined&&!['yes','no'].includes(head.Review))throw new Error(name+': Review must be yes or no');
   const tests={};
   for(const key of Object.keys(config.tests)){
     tests[key]=(head[key]??'').split(/\s+/).filter(Boolean);
     for(const p of tests[key])if(!/^[^-][^\s"'`]*$/.test(p)||!/[./]/.test(p))throw new Error(name+': '+key+' must list test files, found "'+p+'"');
   }
-  return {name,text,commit:head.Commit,allowed:head.Allowed,model:head.Model??config.model,tests,hash:createHash('sha256').update(text).digest('hex')};
+  return {name,text,commit:head.Commit,allowed:head.Allowed,route,model:head.Model??config.routes[route].model,effort:config.routes[route].effort,review:head.Review?head.Review==='yes':config.review,tests,hash:createHash('sha256').update(text).digest('hex')};
 }
 
 export function readBriefs(folder,config){
@@ -96,13 +117,13 @@ export const RULES=`You are the implementer in an unattended run. Nobody can ans
 - Do only the task below, with the smallest change that fully solves it. Match the surrounding code.
 - Check each claim in the task against the code first. Never invent work.
 - Write or update a test that fails without your change. Never delete, skip or weaken an existing test.
-- Run only the tests that cover your change. The runner does the final check.
+- Run only the tests that cover your change, never the full suite. The runner does the final check.
 - Run commands in the foreground. Do not leave servers or background jobs running.
 - Do not commit, stage, stash, switch branch, push or change git settings. Leave the change in the working tree; the runner commits it.
 - Do not read or print secrets. Do not claim a result you did not see.
 - End with at most 10 lines: the cause, what changed, and what you tested.
 `;
-export const REVIEW=`You are the reviewer in an unattended run. Read only: do not edit, stage, commit or push. The tests already passed.
+export const REVIEW=`You are the reviewer in an unattended run. Read only: do not edit, stage, commit or push. The tests named for this task already passed.
 Read the change with \`git diff --cached\` and the code it connects to. Look for real defects only: behaviour that differs from the task or
 breaks something else, data exposed to the wrong person, a failure shown as success, a test that was weakened or proves nothing. Skip style.
 For each finding give the file, the line, the input that breaks it, and the wrong result.
@@ -123,6 +144,13 @@ export function initFolder(folder){
 provider: claude
 model: sonnet
 effort: medium
+# A brief picks a route with "Route: ui". Built in: code (the model above), ui (same model, high effort), light (haiku).
+# routes:
+#   review: {model: opus}
+# A cheaper model that reads long files and runs tests for the main session, and answers briefly. false turns it off.
+# helper: haiku
+# Reviews are on demand: put "Review: yes" in a brief, or set this to true for every brief.
+review: false
 # Start a fresh session when one reaches this many tokens of context.
 handoffAt: 130000
 # After every task, save this chain's own branches to a remote, so a dead computer does not lose them.
@@ -134,9 +162,10 @@ push: ${remote||'false'}
 # "match" also adds test files the agent changed.
 # tests:
 #   Tests: {run: [node, --test], cwd: ., match: '\\.test\\.js$'}
-# Run after every task, and once at the end:
-# checks: [[npm, test]]
-# final: [[npm, run, build]]
+# checks run once per task, just before its commit. final runs once, after the last task.
+# For speed, keep checks short and put the full suite in final:
+# checks: [[npm, run, lint]]
+# final: [[npm, test], [npm, run, build]]
 `);
   put('_rules.md',RULES);put('_review.md',REVIEW);
   put('01-example.md.txt',`Commit: fix(cart): total includes the delivery fee

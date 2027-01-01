@@ -6,6 +6,7 @@ const dir=process.argv[2],say=o=>fs.writeSync(1,JSON.stringify(o)+'\n');
 const prompt=fs.readFileSync(0,'utf8'),n=fs.readdirSync(dir).filter(f=>f.startsWith('prompt-')).length;
 fs.writeFileSync(path.join(dir,'prompt-'+n+'.txt'),prompt);
 fs.writeFileSync(path.join(dir,'env-'+n+'.json'),JSON.stringify(process.env));
+fs.writeFileSync(path.join(dir,'args-'+n+'.json'),JSON.stringify(process.argv.slice(3)));
 const a=JSON.parse(fs.readFileSync(path.join(dir,'script.json'),'utf8'))[n]??{answer:'nothing scripted'};
 const turn=(id,context,text,tool)=>say({type:'assistant',parent_tool_use_id:null,message:{id,usage:{input_tokens:2,cache_read_input_tokens:context-2,cache_creation_input_tokens:0,output_tokens:10},content:[{type:'text',text},...(tool?[{type:'tool_use',name:'Edit'}]:[])]}});
 for(const [f,t] of Object.entries(a.write??{})){fs.mkdirSync(path.dirname(path.resolve(f)),{recursive:true});fs.writeFileSync(f,t)}

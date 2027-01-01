@@ -27,7 +27,9 @@ The cart total in src/cart/total.js leaves out the delivery fee. Add it, with te
 
 - `Commit` (required): the commit message.
 - `Allowed`: a pattern. A change to any other file is refused.
-- `Model`: overrides the model for this brief.
+- `Route`: the kind of work, which picks the model and effort. Default `code`. See [Routes](#routes).
+- `Review`: `yes` or `no`. Overrides `review` in `chain.yaml`.
+- `Model`: overrides the route's model for this brief.
 - Test headers such as `Tests` are the ones you define in `chain.yaml`.
 
 You can add briefs while the chain runs. A parked brief gets a new try after you edit it.
@@ -35,12 +37,47 @@ You can add briefs while the chain runs. A parked brief gets a new try after you
 ## What happens to each brief
 
 1. A fresh session does the work.
-2. The runner, not the agent, checks it: something changed, only allowed files, no deleted tests, your commands pass.
-3. A second fresh session reviews the change without edit tools.
-4. A failed check or review gets one repair. If the repair breaks the checks, the earlier good version is kept.
-5. The runner commits it, or parks the work on a `parked/...` branch and goes on. Parked briefs get one more pass at the end.
+2. The runner, not the agent, checks it: something changed, only allowed files, no deleted tests, the tests named in the brief pass.
+3. With `Review: yes`, a second fresh session reviews the change without edit tools.
+4. Your `checks` run on the version about to be committed, and never twice on the same version.
+5. A failed check or review gets one repair. If the repair breaks something, the runner goes back to the version before it, and uses that only if it passes your `checks`.
+6. The runner commits it, or parks the work on a `parked/...` branch and goes on. Parked briefs get one more pass at the end.
+
+## Routes
+
+| Route | Model and effort |
+|---|---|
+| `code` | The chain's `model` and `effort` (Sonnet, medium) |
+| `ui` | The chain's `model`, high effort |
+| `light` | Haiku, low effort |
+| `review` | The chain's `model` and `effort`; used for reviews, not for briefs |
+
+Change a route or add your own. What you leave out comes from the built-in route, then from the chain.
+
+```yaml
+routes:
+  review: {model: opus}
+  docs: {model: haiku, effort: medium}
+```
+
+Each work session also gets a `helper` agent on Haiku that reads long files, runs tests and returns a short summary, so that
+output stays out of the main session. Set another model with `helper`, or `false` to turn it off. With `provider: agy` there is no
+helper, and every route uses the chain's `model` until you set one.
+
+## Speed
+
+- Name the tests that matter in each brief. They run after every try.
+- Put slow suites in `final`. They then run once, after the last task. A failure there is reported, not repaired.
+- Use `checks` for short commands that every commit must pass.
+- Ask for a review only where a mistake would be costly.
+- Put work that touches separate parts of the code in separate chains and run them side by side.
 
 ## Context stays small
+
+Sessions start light: personal settings, personal plugins and skills, and unused tools are left out, because all of it is read again on
+every turn. The project's own settings and instructions still load. Measured on one computer, a session started at 11,500 tokens
+instead of 21,700. Set `startup: full` if your tasks need your personal setup, web access or skills.
+
 
 The runner reads the context size that Claude Code reports after every turn. When a session reaches `handoffAt` (130,000 tokens by
 default) the runner waits for the current tool to finish, ends the session, and starts a fresh one with the same brief, the
@@ -61,7 +98,7 @@ most the task in progress. `init` writes `push: origin` when the repository has 
 
 ## Handoff notes
 
-With the [handoff](https://github.com/rhishi99/handoff) skill installed, a task session that gets a context warning saves its
+With `startup: full` and the [handoff](https://github.com/rhishi99/handoff) skill installed, a task session that gets a context warning saves its
 note to `.handoff/CURRENT.md` in the worktree and goes on. Chain sessions run with `HANDOFF_LAYOUT=default` and
 `HANDOFF_DIR=.handoff`. If a session ends early and wrote a note, the next session on the same brief gets it (up to 6,000
 bytes, marked as notes) in place of the last chat text. A note never carries over to another brief, and a link that leads
@@ -88,12 +125,15 @@ checkout. They share your plan's usage limit, and they can still conflict when y
 | `provider` | `claude` | `claude` or `agy` |
 | `agent` | `['claude']` or `['agy']` | Executable list for the selected provider |
 | `model`, `effort` | `sonnet`, `medium` | Passed to Claude Code; agy takes only `model`, with no default |
+| `routes` | see [Routes](#routes) | Model and effort for each kind of work |
+| `helper` | `haiku` | Model of the helper agent, or `false` (Claude Code only) |
+| `startup` | `light` | `light` or `full`; see [Context stays small](#context-stays-small) (Claude Code only) |
 | `handoffAt` | `130000` | Context size that starts a fresh session (Claude Code only) |
 | `stepMinutes`, `reviewMinutes` | `25`, `12` | Time limit of one session |
-| `review` | `true` | Run the review session |
+| `review` | `false` | Review every brief, not only those with `Review: yes` |
 | `setup` | none | Commands for a new worktree, such as `[[npm, ci]]` |
 | `tests` | none | Header name to `{run, cwd, match, minutes}` (`cwd` defaults to `.`, `minutes` to `10`) |
-| `checks`, `final` | none | Commands after every task, and once at the end |
+| `checks`, `final` | none | Commands before each commit, and once at the end |
 | `requireTests` | `false` | Refuse a change without a test |
 | `testFiles` | common names | Pattern that says which files are tests |
 | `push` | `false` | Remote to save the chain's branches to, such as `origin` |

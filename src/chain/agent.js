@@ -46,6 +46,17 @@ export class ClaudeStream{
   }
 }
 
+const HELPER={description:'Reads long files or logs, or runs tests, and returns a short summary. Use it to keep that output out of your own context.',
+  prompt:'Do only what is asked. Do not change files. Answer in at most 15 lines, with exact file:line references, test names and error text. Say so if you could not find or run something.',
+  tools:['Bash','Read','Grep','Glob']};
+/** Light sessions skip personal settings and unused tools, which are otherwise read again on every turn. Project settings still load. */
+function startupArgs({startup,helper,readOnly}){
+  const tools=['Bash','Read','Grep','Glob',...(readOnly?[]:['Edit','Write']),...(helper&&!readOnly?['Agent']:[])];
+  return [...(startup==='light'?['--setting-sources','project,local','--tools',tools.join(',')]:[]),
+    ...(helper&&!readOnly?['--agents',JSON.stringify({helper:{...HELPER,model:helper}})]:[]),
+    ...(readOnly?['--disallowedTools','Edit','Write','NotebookEdit']:[])];
+}
+
 /** npm on Windows installs a script; find the program behind it. */
 function claudeCommand(argv,env){
   if(process.platform!=='win32'||argv[0]!=='claude')return argv;
@@ -59,11 +70,11 @@ function claudeCommand(argv,env){
   return argv;
 }
 
-export async function runAgent({argv,model,effort,prompt,cwd,log,env,timeoutMs,handoffAt,readOnly,shouldStop,onSpawn}){
+export async function runAgent({argv,model,effort,prompt,cwd,log,env,timeoutMs,handoffAt,readOnly,startup='light',helper=false,shouldStop,onSpawn}){
   const stream=new ClaudeStream(log,handoffAt);
   const [command,...first]=claudeCommand(argv,env);
   const args=[...first,'-p','--model',model,'--effort',effort,'--strict-mcp-config','--dangerously-skip-permissions','--output-format','stream-json','--verbose',
-    ...(readOnly?['--disallowedTools','Edit','Write','NotebookEdit']:[])];
+    ...startupArgs({startup,helper,readOnly})];
   let stopped=false;
   const done=await runCommand(command,args,{cwd,env,log,stderrLog:log+'.err',timeoutMs,input:prompt,onSpawn,
     shouldStop:()=>{stream.poll();stopped=shouldStop();return stopped||stream.handoff||stream.overage}});

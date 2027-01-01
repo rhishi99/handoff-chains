@@ -1,7 +1,7 @@
 {
   "name": "handoff-chains",
   "version": "0.1.0",
-  "description": "Overnight task runner for Claude Code: a folder of tasks in, one tested branch out",
+  "description": "You plan the work, Claude Code builds it: a folder of task briefs in, one tested branch out",
   "type": "module",
   "license": "MIT",
   "engines": {

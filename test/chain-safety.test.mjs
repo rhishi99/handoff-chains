@@ -10,7 +10,7 @@ import {setup,git,brief,bin,fake,PASS} from '../test-support/chain-setup.mjs';
 
 test('a failed check goes back once with its output, then parks on a branch, then gets a second pass',async t=>{
   const bad={write:{'a.txt':'BROKEN\n'}};
-  const x=setup(t,[bad,bad,{write:{'b.txt':'b\n'}},PASS,bad,{write:{'a.txt':'good\n'}},PASS],{briefs:{'01-a':brief(),'02-b':brief('b')}});
+  const x=setup(t,[bad,bad,{write:{'b.txt':'b\n'}},bad,{write:{'a.txt':'good\n'}}],{config:'review: false\n',briefs:{'01-a':brief(),'02-b':brief('b')}});
   const s=await x.run();
   assert.match(x.prompt(1),/this check failed[\s\S]*found broken text/);
   assert.equal(s.steps['02-b'].status,'landed');assert.equal(s.steps['01-a'].status,'landed');assert.equal(s.steps['01-a'].passes,2);

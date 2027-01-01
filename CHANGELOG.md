@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- `Route:` in a brief picks the model and effort: `code`, `ui`, `light`, or your own under `routes`.
+- Work sessions get a Haiku `helper` agent for long files and test runs.
+- Reviews are on demand: `Review: yes` in a brief, or `review: true` for all. They were on for every brief before.
+- `checks` run once, just before the commit, instead of after every try.
+- Sessions start without personal settings and unused tools (`startup: light`).
 - Chains: run a folder of briefs with fresh Claude Code sessions, checks, review, one repair, parking and a second pass.
 - `push: origin` in `chain.yaml` saves the chain's own branches to a remote after every task. Off unless set; `init` sets it when `origin` exists.
 - Chains can run agy instead of Claude Code with `provider: agy` in `chain.yaml`.

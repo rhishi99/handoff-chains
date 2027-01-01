@@ -85,10 +85,10 @@ for(const [name,p] of Object.entries(PROVIDERS))test(name+' loses nothing on sev
 
 test('an answer about rate limits and a failing test that says "rate limit" are not limits',async t=>{
   const talk="I handle the rate limit: 429, 529, overloaded, You've hit your limit.";
-  const x=setup(t,[{write:{'a.txt':'BROKEN\n'},answer:talk},{write:{'a.txt':'a\n'},answer:talk},PASS]),w=watch(t,x);
+  const x=setup(t,[{write:{'a.txt':'BROKEN\n'},answer:talk},{write:{'a.txt':'a\n'},answer:talk}],{config:'review: false\n'}),w=watch(t,x);
   fs.writeFileSync(path.join(x.repo,'check.cjs'),"if(require('fs').readFileSync('a.txt','utf8').includes('BROKEN')){console.error('rate limit 429');process.exit(1)}\n");
   git(x.repo,'commit','-q','-a','-m','check');
   const s=await x.run(w);
   assert.equal(s.limits.length,0);assert.equal(w.seen.length,0);assert.equal(s.steps['01-a'].status,'landed');
-  assert.equal(x.calls(),3);assert.match(x.prompt(1),/this check failed[\s\S]*rate limit 429/);
+  assert.equal(x.calls(),2);assert.match(x.prompt(1),/this check failed[\s\S]*rate limit 429/);
 });

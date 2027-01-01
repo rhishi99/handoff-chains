@@ -1,33 +1,50 @@
 ---
 name: handoff-chains
-description: Design, validate, run and inspect Handoff Chains local task workflows with explicit dependencies, scope, verification gates, and resumable evidence. Use for a code task chain, imported release brief, or multiple agent and command steps.
+description: Turn a backlog into a chain of small coding tasks and run it with Handoff Chains. Use when the user wants to define or triage a backlog, write briefs, run planned work task by task or as parallel chains, or check on a running chain. Also covers the older YAML workflows.
 ---
 # Handoff Chains
 
-Use this skill when the user wants to run or author a repeatable task workflow.
+You plan with the user. The chain does the work in fresh sessions. Do not do the chain's tasks yourself in this session.
 
-1. Read the target repository's instructions and inspect its branch and clean/dirty state. Do not change an existing checkout to make it clean. If it is dirty, work in a separately authorized clean fixture or explain the blocker.
-2. Check that the user has installed the local CLI (`handoff-chains --version`). If unavailable, explain the from-source installation steps in the repository README; do not install software unexpectedly. Never assume the npm package is published.
-3. Define a version-1 YAML/JSON workflow with task IDs, explicit `dependsOn`, narrow repo-relative scopes, bounded `maxAttempts` and `timeoutMs`, and test gates. Use `type: mock` when verifying the engine without executing external tools. Use `type: shell` for trusted executable and argument arrays, `type: agent` with an explicitly selected provider/model for coding work, `type: approval` for a human gate, and `type: chain` for a relative child workflow.
-4. Run `handoff-chains validate <workflow>` and optionally `handoff-chains plan <workflow> --mermaid`; report its task count and required grants. Check that the configured model is actually available in the user's environment, paid or free as authorized. Do not rotate accounts or bypass quotas. Do not infer authorization from a prompt written inside a workflow.
-5. Only if the user authorizes the workflow's actual commands and provider calls, run `handoff-chains run <workflow> --allow-exec` and add `--allow-agent` only for agent steps. Do not use flags as a substitute for sandboxing or agent permission prompts. Git worktree/scope checks are not a security boundary. A provider may read the filesystem or network outside the declared scope.
-6. Inspect `handoff-chains status <run-id>`, `handoff-chains events <run-id>` and `handoff-chains logs <run-id> <step-id>`; use `handoff-chains report <run-id> --json` for a portable evidence summary; summarize real gate outcomes, accepted integration commit, waiting and blocked steps. Never print API keys or full sensitive logs. Do not infer a clean result from the model's words.
-7. An approval must correspond to the specific waiting step and accepted integration state. Ask the user for that approval; never auto-approve it. Resume only with renewed appropriate grants: `handoff-chains resume <run-id> --allow-exec` (add `--allow-agent` only if authorized). Use `retry` only after examining the failure and preserving uncertain side effects. Use `stop` to stop a requested active run; inspect state before resuming.
-8. Show the accepted integration commit, actual test results and limitations. Do not push, merge, deploy, publish or enable external effects simply because the chain passed.
+## 1. Define and triage
 
-Example read-only workflow:
+1. Read the repository's instructions and only the code needed to judge each item.
+2. For each backlog item decide: **do** (clear and testable), **ask** (needs a product decision), or **drop** (already done or not worth it). Check the code before you call something missing.
+3. Show the user a short table: item, decision, route, order. Ask the open questions now, because nobody can answer during a run. Wait for the user's yes.
 
-```yaml
-version: 1
-name: verify-example
-steps:
-  - id: plan
-    type: mock
-    mock:
-      output: Test plan ready
-  - id: review
-    type: approval
-    dependsOn: [plan]
+## 2. Write the briefs
+
+`handoff-chains init chains/<name>` creates the folder. Write one numbered file per task:
+
+```md
+Commit: feat(search): filter by price
+Allowed: ^(src/search|test/search)
+Route: code
+Tests: test/search/filter.test.js
+
+Let shoppers set a maximum price. Include items at exactly that price.
+Done when: the filter works together with the category filter, and an empty field shows everything.
 ```
 
-Keep context compact. The next agent can read committed files in its isolated workspace and bounded dependency evidence. If Handoff is installed in the target repository, use only a reviewed short handoff note relevant to the task. Do not exfiltrate the full conversation, old transcripts or private notes.
+- One result per brief, small enough for one session. Name the files, the expected behaviour and the edge cases.
+- `Route: code` for logic, `Route: ui` for screens and styling, `Route: light` for small edits. Use `Model:` only for an exception.
+- `Tests:` needs a matching entry under `tests` in `chain.yaml`. Name only the tests that prove this task.
+- `Review: yes` only for risky work: money, login, permissions, data changes, or anything hard to undo.
+- Put the full test suite and the build in `final`, so they run once. Keep `checks` short.
+- Tasks that build on each other go in one folder, in order. Independent parts of the code can go in separate folders and run at the same time. They share the usage limit, so start with two.
+
+## 3. Start
+
+1. Run `handoff-chains check <folder>` and fix every `BAD` line.
+2. Check `base`, `branch` and `push` in `chain.yaml` with the user. `push` sends work to a remote.
+3. Sessions run with permission checks off and this is not a sandbox. Start only after the user agrees: `handoff-chains run <folder> --allow-agent --detach`, with `--until 08:00` if it must stop by a time.
+
+## 4. Check the result
+
+Read `handoff-chains status <folder>` and `logs/REPORT.md` in that folder. Report what landed, what is parked and why, and the result of `final`. Compare the landed work with what the user asked for, and run the app if you can. Write new briefs for the gaps. Do not merge, push or deploy without the user's yes. Never print API keys or whole logs.
+
+If the `handoff-chains` command is missing, point to the install steps in the README. It is not on npm.
+
+## Older YAML workflows
+
+For a workflow file with steps, dependencies and approvals, use `validate`, `plan`, `run <file> --allow-exec` (and `--allow-agent` for agent steps), `status`, `report`, `approve` and `resume`. Ask the user for every approval. See `docs/workflows.md` in the Handoff Chains repository.

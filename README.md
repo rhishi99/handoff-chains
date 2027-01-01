@@ -1,11 +1,12 @@
 # Handoff Chains
 
-**Queue up coding tasks. Claude Code does them one by one.**
+**You plan the work. Claude Code builds it, task by task.**
 
-Put one text file per task in a folder and run one command. Each change that passes your tests and a review becomes
-a commit on a separate branch. What fails is set aside for you. Run it overnight, or while you do something else.
+Sort your backlog yourself or with Opus, and write one short file per task. Each task goes to the model you chose for that
+kind of work: Sonnet for code and UI, Haiku for small jobs, test runs and long files. Tasks run one after another, or as several
+chains side by side. Work that passes your checks becomes commits on a separate branch. What fails is set aside for you.
 
-![Task files go one at a time through a new Claude Code session, your tests and a review. Passing work lands on one branch, failing work is set aside.](assets/how-it-works.svg)
+![Task files go one at a time through a new Claude Code session, your tests and, if you ask for it, a review. Passing work lands on one branch, failing work is set aside.](assets/how-it-works.svg)
 
 ## Use it in three steps
 
@@ -21,6 +22,7 @@ a commit on a separate branch. What fails is set aside for you. Run it overnight
    ```md
    Commit: fix(cart): total includes the delivery fee
    Allowed: ^(src/cart|test/cart)
+   Route: code
    Tests: test/cart/total.test.js
 
    The cart total in src/cart/total.js leaves out the delivery fee. Add it, with tests.
@@ -58,10 +60,29 @@ Without a global link, replace `handoff-chains` with `npm run start --`.
 ## What happens to each task
 
 1. A fresh session does the work in the chain's own Git worktree and branch.
-2. The runner checks the change: something changed, only `Allowed` files were touched, no tests were deleted, and your test commands and `checks` pass.
-3. A second fresh session reviews the diff without edit tools (unless `review: false`).
-4. A failed check or review gets one repair try. If the repair breaks the checks, the earlier passing version is kept.
-5. Passing work is committed. Failing work is saved on a `parked/...` branch and gets one more pass at the end.
+2. The runner checks the change: something changed, only `Allowed` files were touched, no tests were deleted, and the tests named in the brief pass.
+3. If the brief says `Review: yes`, a second fresh session reviews the diff without edit tools.
+4. Your `checks` run once, just before the commit. Commands in `final` run once, after the last task.
+5. A failed check or review gets one repair try. If the repair breaks something, the version before it is used if it passes.
+6. Passing work is committed. Failing work is saved on a `parked/...` branch and gets one more pass at the end.
+
+## Which model does what
+
+| Work | Model | How to choose it |
+|---|---|---|
+| Decide and sort the backlog, write the briefs | You, or Opus in a normal session | The included skill tells Claude how |
+| Code | Sonnet | Default, or `Route: code` |
+| UI and UX | Sonnet, high effort | `Route: ui` |
+| Small edits | Haiku | `Route: light` |
+| Read long files, run tests, summarize | Haiku helper | Each session can call it when needed |
+| Review | Sonnet | Only with `Review: yes` |
+
+Change any of these under `routes` and `helper` in `chain.yaml`. Nothing switches model by itself.
+
+## Limits and saving
+
+Sessions start without your personal Claude Code settings, plugins and unused tools, because those are read again on every turn.
+On one computer this cut the start from 21,700 to 11,500 tokens. Settings in the project itself still load.
 
 If a session reaches `handoffAt` (130,000 tokens by default), it stops after the current tool and a fresh session continues the same brief.
 On a usage limit, the chain waits until the reset time and continues (or stops if reset is after `--until`).
