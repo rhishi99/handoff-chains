@@ -69,3 +69,11 @@ test('status --json returns valid JSON before a chain has started',t=>{
   assert.equal(r.status,0);
   assert.deepEqual(JSON.parse(r.stdout),{status:'not-started'});
 });
+
+test('a brief parked twice in the same second keeps both versions',async t=>{
+  const x=setup(t,['1','2','3','4'].map(n=>({write:{'a.txt':'BROKEN '+n+'\n'}})),{config:'review: false\n'});
+  t.mock.method(Date.prototype,'toISOString',()=>'2027-01-01T00:00:00.000Z');
+  const s=await x.run();
+  assert.equal(s.steps['01-a'].status,'parked');assert.equal(s.parked.length,2);
+  assert.deepEqual(s.parked.map(b=>git(x.wt,'show',b+':a.txt')),['BROKEN 2','BROKEN 4']);
+});

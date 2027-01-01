@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: a brief parked twice within one second stopped the chain.
 - `Route:` in a brief picks the model and effort: `code`, `ui`, `light`, or your own under `routes`.
 - Work sessions get a Haiku `helper` agent for long files and test runs.
 - Reviews are on demand: `Review: yes` in a brief, or `review: true` for all. They were on for every brief before.

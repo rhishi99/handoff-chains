@@ -103,7 +103,10 @@ export class Tree{
     if(this.staged().length){
       const at=new Date().toISOString().slice(2,19).replace(/\D/g,'');
       this.git('commit','-q','--no-verify','-m','wip: parked '+step);
-      branch='parked/'+this.branch.replaceAll('/','-')+'-'+step+'-'+at;this.git('branch',branch);
+      const name='parked/'+this.branch.replaceAll('/','-')+'-'+step+'-'+at;
+      branch=name;
+      for(let n=2;this.git('branch','--list',branch);n++)branch=name+'-'+n; // parked twice in the same second
+      this.git('branch',branch);
     }
     this.git('reset','-q','--hard',base);
     return branch;
