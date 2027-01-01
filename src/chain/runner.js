@@ -4,8 +4,8 @@ import path from 'node:path';
 import {runCommand} from '../adapter.js';
 import {atomicJson,lockRun,pidAlive} from '../state.js';
 import {loadConfig,readBriefs,promptFile,RULES,REVIEW} from './briefs.js';
-import {runAgent,ClaudeStream} from './agent.js';
-import {runAgy} from './agy.js';
+import {ClaudeStream} from './agent.js';
+import {PROVIDERS} from './providers.js';
 import {git,guardedEnvironment,openWorktree,Tree,NOTES} from './worktree.js';
 import {Pusher,pushUrls} from './push.js';
 import {writeReport} from './report.js';
@@ -165,9 +165,10 @@ class Chain{
     const {briefs,errors}=readBriefs(this.folder,this.config),s=this.state;
     for(const e of errors)if(!s.invalid.includes(e))this.say('skipping bad brief: '+e);
     s.invalid=errors;
+    const p=PROVIDERS[this.config.provider];
     for(const b of briefs){
       const old=s.steps[b.name];
-      if(!old||old.hash!==b.hash&&old.status!=='landed'&&s.current?.step!==b.name)s.steps[b.name]={hash:b.hash,status:'pending',passes:0,sessions:0,...(this.config.provider==='agy'?{peak:null,output:null}:{peak:0,output:0})};
+      if(!old||old.hash!==b.hash&&old.status!=='landed'&&s.current?.step!==b.name)s.steps[b.name]={hash:b.hash,status:'pending',passes:0,sessions:0,peak:p.context?0:null,output:p.output?0:null};
     }
     const at=b=>s.steps[b.name];
     return briefs.find(b=>b.name===s.current?.step)??briefs.find(b=>at(b).passes===0)??briefs.find(b=>at(b).passes===1&&['parked','blocked'].includes(at(b).status));
@@ -181,14 +182,15 @@ class Chain{
       this.check();
       const budget=this.budget();
       this.tree.clearNote(base);
-      const agy=this.config.provider==='agy',before=this.tree.stage(base),log=path.join(this.dir,brief.name+'.'+String(++this.state.calls).padStart(3,'0')+'-'+label+(agy?'.log':'.jsonl'));
-      if(!agy)this.state.openLog={file:log,step:brief.name};
-      const r=await (agy?runAgy:runAgent)({argv:this.config.agent,...(readOnly?this.config.routes.review:{model:brief.model,effort:brief.effort}),startup:this.config.startup,helper:this.config.helper,prompt:prompt+(readOnly?last:carried(step.handoff)||last),cwd:this.tree.root,log,env:{...this.env,HANDOFF_LAYOUT:'default',HANDOFF_DIR:NOTES},readOnly,budget,
+      const provider=PROVIDERS[this.config.provider],before=this.tree.stage(base),log=path.join(this.dir,brief.name+'.'+String(++this.state.calls).padStart(3,'0')+'-'+label+provider.ext);
+      const {model,effort}=readOnly?this.config.routes.review:brief;
+      if(provider.cost)this.state.openLog={file:log,step:brief.name};
+      const r=await provider.run({argv:this.config.agent,model,...(provider.effort?{effort}:{}),startup:this.config.startup,helper:this.config.helper,prompt:prompt+(readOnly?last:carried(step.handoff)||last),cwd:this.tree.root,log,env:{...this.env,HANDOFF_LAYOUT:'default',HANDOFF_DIR:NOTES},readOnly,budget,
         handoffAt:this.config.handoffAt,timeoutMs:Math.min(minutes*MINUTE,this.left()),shouldStop:()=>this.stopping(),
         onSpawn:pid=>{this.state.agentPid=pid;this.save()}});
       this.state.agentPid=null;this.state.openLog=null;
       step.sessions++;this.spend(brief.name,r);
-      // null means unknown: agy reports no token counts.
+      // null means unknown: not every agent reports token counts.
       step.peak=r.peak===null||step.peak===null?null:Math.max(step.peak,r.peak);step.output=r.output===null||step.output===null?null:step.output+r.output;
       this.save();
       this.say(brief.name+' '+label+': '+r.kind+', context '+(r.peak===null?'unknown':Math.round(r.peak/1000)+'k')+(['done','handoff'].includes(r.kind)?'':', '+r.message));

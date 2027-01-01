@@ -4,15 +4,16 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import YAML from 'yaml';
 import {git} from './worktree.js';
+import {PROVIDERS} from './providers.js';
 
 const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
 const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,startup:'light',routes:{},
   setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:true,env:[],push:false,spendCap:false};
 const known=new Set([...Object.keys(defaults),'branch','base','helper']);
 const HEADERS=['Commit','Allowed','Model','Route','Review'];
-// What a route leaves out comes from the chain's own model and effort. agy has no default model names.
-const ROUTES={claude:{code:{},ui:{effort:'high'},light:{model:'haiku',effort:'low'},review:{}},agy:{code:{},ui:{},light:{},review:{}}};
-// Claude Code's short names, which agy does not know.
+// What a route leaves out comes from the chain's own model and effort. Only Claude Code has default model names.
+const ROUTES={code:{},ui:{},light:{},review:{}};
+// Claude Code's short names, which other agents do not know.
 const CLAUDE_ALIAS=/^(sonnet|opus|haiku|fable)$/i;
 const isArgv=v=>Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='string'&&x);
 const fail=m=>{throw new Error('chain.yaml: '+m)};
@@ -27,16 +28,18 @@ export function loadConfig(folder){
   for(const k of Object.keys(raw))if(!known.has(k))fail('unknown setting '+k);
   const c={...defaults,...raw,name:path.basename(folder).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'chain'};
   c.branch??='chain/'+c.name;
-  if(!['claude','agy'].includes(c.provider))fail('provider must be claude or agy');
-  if(c.provider==='agy'){
-    if(raw.model===undefined)fail('provider agy needs a model; run `agy models` to list them');
-    if(/xhigh/i.test(c.model))fail('model must not be an xhigh one with provider agy');
-    if(CLAUDE_ALIAS.test(c.model))fail('model '+c.model+' is a Claude Code name; run `agy models` to list agy names');
-    c.agent=raw.agent??['agy'];
+  const names=Object.keys(PROVIDERS);
+  if(!names.includes(c.provider))fail('provider must be '+names.slice(0,-1).join(', ')+' or '+names.at(-1));
+  const provider=PROVIDERS[c.provider],own=provider.ownModel;
+  if(own){
+    if(raw.model===undefined)fail('provider '+c.provider+' needs a model'+own.list);
+    if(!own.xhigh&&/xhigh/i.test(c.model))fail('model must not be an xhigh one with provider '+c.provider);
+    if(CLAUDE_ALIAS.test(c.model))fail('model '+c.model+' is a Claude Code name'+own.names);
+    c.agent=raw.agent??[...provider.agent];
   }
-  c.helper??=c.provider==='claude'?'haiku':false;
+  c.helper??=provider.helper??false;
   if(c.helper!==false&&(typeof c.helper!=='string'||!/^[A-Za-z0-9][\w.:\/-]*$/.test(c.helper)))fail('helper must be false or a model name');
-  if(c.provider==='agy'&&c.helper)fail('helper works with Claude Code only');
+  if(provider.helperRefusal&&c.helper)fail(provider.helperRefusal);
   if(!['light','full'].includes(c.startup))fail('startup must be light or full');
   if(c.version!==1)fail('version must be 1');
   for(const k of ['branch','model','effort'])if(typeof c[k]!=='string'||!c[k]||c[k].startsWith('-'))fail(k+' must be text');
@@ -48,16 +51,16 @@ export function loadConfig(folder){
       if(!['model','effort'].includes(k))fail('unknown setting routes.'+name+'.'+k);
       if(typeof v!=='string'||!/^[A-Za-z0-9][\w.:\/-]*$/.test(v))fail('routes.'+name+'.'+k+' must be text');
     }
-    if(c.provider==='agy'&&(/xhigh/i.test(r.model??'')||CLAUDE_ALIAS.test(r.model??'')))fail('routes.'+name+'.model is not an allowed agy model');
+    if(own&&(!own.xhigh&&/xhigh/i.test(r.model??'')||CLAUDE_ALIAS.test(r.model??'')))fail('routes.'+name+'.model is not an allowed '+c.provider+' model');
   }
-  c.routes=Object.fromEntries(Object.entries({...ROUTES[c.provider],...c.routes}).map(([name,r])=>[name,{model:c.model,effort:c.effort,...ROUTES[c.provider][name],...r}]));
+  c.routes=Object.fromEntries(Object.entries({...ROUTES,...c.routes}).map(([name,r])=>[name,{model:c.model,effort:c.effort,...provider.routes?.[name],...r}]));
   if(c.base!==undefined&&(typeof c.base!=='string'||!c.base||c.base.startsWith('-')))fail('base must be a branch or commit');
   if(['main','master'].includes(c.branch))fail('branch must not be '+c.branch+'; a chain works on its own branch');
   if(c.push!==false&&(typeof c.push!=='string'||!/^[\w][\w.\/-]*$/.test(c.push)))fail('push must be false or the name of a remote, such as origin');
   if(!isArgv(c.agent))fail('agent must be a list, such as [claude]');
   if(!Number.isInteger(c.handoffAt)||c.handoffAt<30000)fail('handoffAt must be a whole number of tokens, 30000 or more');
   if(c.spendCap!==false&&!(typeof c.spendCap==='number'&&c.spendCap>=.01&&c.spendCap<=100000))fail('spendCap must be false or an amount in US dollars, such as 10');
-  if(c.spendCap&&c.provider==='agy')fail('spendCap works with Claude Code only; agy does not report what a session costs');
+  if(c.spendCap&&!provider.cost)fail('spendCap works with Claude Code only; '+c.provider+' does not report what a session costs');
   for(const k of ['stepMinutes','reviewMinutes'])if(!(typeof c[k]==='number'&&c[k]>0&&c[k]<=1440))fail(k+' must be between 0 and 1440');
   for(const k of ['review','requireTests'])if(typeof c[k]!=='boolean')fail(k+' must be true or false');
   for(const k of ['setup','checks','final'])if(!Array.isArray(c[k])||!c[k].every(isArgv))fail(k+' must be a list of commands, such as [[npm, test]]');
@@ -92,8 +95,9 @@ export function parseBrief(name,text,config){
   if(!head.Commit)throw new Error(name+': needs a "Commit: message" header on top');
   if(!lines.slice(i).join('').trim())throw new Error(name+': has no task text');
   if(head.Model!==undefined&&!/^[A-Za-z0-9][\w.:\/-]*$/.test(head.Model))throw new Error(name+': Model is not valid');
-  if(config.provider==='agy'&&/xhigh/i.test(head.Model??''))throw new Error(name+': Model must not be an xhigh one with provider agy');
-  if(config.provider==='agy'&&CLAUDE_ALIAS.test(head.Model??''))throw new Error(name+': Model is a Claude Code name, not an agy one');
+  const own=PROVIDERS[config.provider].ownModel;
+  if(own&&!own.xhigh&&/xhigh/i.test(head.Model??''))throw new Error(name+': Model must not be an xhigh one with provider '+config.provider);
+  if(own&&CLAUDE_ALIAS.test(head.Model??''))throw new Error(name+': Model is a Claude Code name, not '+own.one+' one');
   if(head.Allowed!==undefined){if(!head.Allowed)throw new Error(name+': Allowed is empty');regex(head.Allowed,name+': Allowed')}
   const route=head.Route??'code';
   if(route==='review'||!Object.hasOwn(config.routes,route))throw new Error(name+': unknown Route '+route+'; use one of '+Object.keys(config.routes).filter(r=>r!=='review').join(', '));

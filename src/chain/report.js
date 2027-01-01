@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import {PROVIDERS} from './providers.js';
 
 const cell=t=>String(t??'').replace(/\s+/g,' ').replaceAll('|','\\|').slice(0,240);
 const k=n=>n===null?'unknown':n?Math.round(n/1000)+'k':'-';
@@ -24,7 +25,7 @@ export function reportText(state,config){
   for(const [name,s] of Object.entries(state.steps))lines.push('| '+[name,s.status,s.commit??s.branch??'-',s.sessions,k(s.peak),usd(s.cost),cell(s.note)||'-'].join(' | ')+' |');
   if(state.invalid?.length)lines.push('','Skipped, fix the header:',...state.invalid.map(e=>'- '+cell(e)));
   for(const f of state.final??[])lines.push('','Final check `'+f.command+'`: '+(f.ok?'passed':'FAILED'));
-  lines.push('',t.sessions+' sessions. Largest context: '+k(t.largestContext)+(config.provider==='agy'?' (agy reports no token counts)':' tokens (new session at '+k(config.handoffAt)+')')+'. Usage-limit waits: '+t.limitWaits+'.',
+  lines.push('',t.sessions+' sessions. Largest context: '+k(t.largestContext)+(PROVIDERS[config.provider].contextNote??' tokens (new session at '+k(config.handoffAt)+')')+'. Usage-limit waits: '+t.limitWaits+'.',
     ...(t.costUsd===null?[]:['Cost at API list prices: '+usd(t.costUsd)+(config.spendCap?' of '+usd(config.spendCap):'')+(t.costEstimated?'. Part of it is an estimate, because some sessions were ended early':'')+'. On a Claude plan this is not a bill.']),
     'Started '+state.startedAt+'. Updated '+new Date().toISOString()+'.','',
     ...pushLines(state,config),'Review branch `'+state.branch+'` in `'+state.worktree+'`, then merge it yourself.','');

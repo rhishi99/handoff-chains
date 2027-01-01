@@ -8,8 +8,11 @@ import {runChain} from '../src/chain/runner.js';
 
 export const fake=fileURLToPath(new URL('./fake-claude.mjs',import.meta.url));
 export const fakeAgy=fileURLToPath(new URL('./fake-agy.mjs',import.meta.url));
+export const fakeCodex=fileURLToPath(new URL('./fake-codex.mjs',import.meta.url));
 export const bin=fileURLToPath(new URL('../bin/handoff-chains.js',import.meta.url));
-export const git=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+// Without inherited config: a chain running these tests switches off pushing, also to the throwaway remotes made here.
+const gitEnv=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.toUpperCase().startsWith('GIT_CONFIG')));
+export const git=(cwd,...a)=>execFileSync('git',a,{cwd,env:gitEnv(),encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 export const PASS={answer:'Looks right.\nVERDICT: PASS'},FIX={answer:'a.txt:1 is wrong\nVERDICT: FIX'};
 export const brief=(n='a')=>`Commit: feat: add ${n}\nAllowed: ^(${n}\\.txt|test/)\n\nCreate ${n}.txt.\nTests: this line is prose, not a header.\n`;
 

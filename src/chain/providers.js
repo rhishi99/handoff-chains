@@ -1,0 +1,16 @@
+// What the runner needs to know about each agent. A new one is an entry here plus the file that runs a session.
+import {runAgent} from './agent.js';
+import {runAgy} from './agy.js';
+import {runCodex} from './codex.js';
+
+// context, output, cost: what a session reports. ownModel: it needs a model name of its own, not a Claude Code one.
+export const PROVIDERS={
+  codex:{run:runCodex,agent:['codex'],ext:'.jsonl',context:false,output:true,cost:false,effort:true,contextNote:' (codex reports no context size)',
+    helperRefusal:'helper works with Claude Code only, not with provider codex',
+    ownModel:{list:'',names:'',one:'a codex',xhigh:true}},
+  claude:{run:runAgent,agent:['claude'],ext:'.jsonl',context:true,output:true,cost:true,effort:true,helper:'haiku',
+    routes:{ui:{effort:'high'},light:{model:'haiku',effort:'low'}}},
+  agy:{run:runAgy,agent:['agy'],ext:'.log',context:false,output:false,cost:false,effort:false,contextNote:' (agy reports no token counts)',
+    helperRefusal:'helper works with Claude Code only',
+    ownModel:{list:'; run `agy models` to list them',names:'; run `agy models` to list agy names',one:'an agy',xhigh:false}}
+};

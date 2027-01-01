@@ -2,7 +2,9 @@ import {test} from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {setup,clock,git,brief,PASS,fakeAgy} from '../test-support/chain-setup.mjs';
+import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex} from '../test-support/chain-setup.mjs';
+import {summary} from '../src/chain/report.js';
+import {loadConfig} from '../src/chain/briefs.js';
 
 test('starts a fresh session before the context gets too large and passes the work on',async t=>{
   const x=setup(t,[{write:{'a.txt':'half\n'},context:131000,notes:'half done, second half next',hang:true},{write:{'a.txt':'whole\n'}},PASS]);
@@ -134,4 +136,41 @@ test('agy needs its own model and refuses xhigh ones',async t=>{
     await assert.rejects(setup(t,[],{program:fakeAgy,config}).run(),message);
   await assert.rejects(setup(t,[],{...agy,briefs:{'01-a':'Commit: x\nModel: gemini-test-xhigh\n\nDo it.\n'}}).run(),/xhigh/);
   await assert.rejects(setup(t,[],{...agy,briefs:{'01-a':'Commit: x\nModel: opus\n\nDo it.\n'}}).run(),/Claude Code name/);
+});
+
+const codex={program:fakeCodex,config:'provider: codex\nmodel: gpt-test\n'};
+
+test('codex gets the prompt on standard input; context is unknown, output known and reviewer edits are undone',async t=>{
+  const x=setup(t,[{write:{'a.txt':'a\n'},output:'x'.repeat(3e6)},{write:{'a.txt':'reviewer\n','extra.txt':'x\n'},answer:'Looks right.\nVERDICT: PASS'}],codex);
+  const s=await x.run();
+  assert.equal(s.steps['01-a'].status,'landed');assert.equal(s.steps['01-a'].note,'');
+  assert.equal(git(x.wt,'show','HEAD:a.txt'),'a');
+  assert.equal(git(x.wt,'ls-tree','--name-only','HEAD','extra.txt'),'');
+  assert.equal(git(x.wt,'status','--porcelain'),'');
+  assert.match(x.prompt(0),/# Your task[\s\S]*Create a\.txt/);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(x.play,'args-0.json'),'utf8')),
+    ['exec','--json','--ephemeral','--skip-git-repo-check','--dangerously-bypass-approvals-and-sandbox','-m','gpt-test','-c','model_reasoning_effort=medium','-']);
+  assert.equal(s.steps['01-a'].peak,null);assert.equal(s.steps['01-a'].output,382);
+  assert.equal(summary(s).largestContext,null);assert.equal(summary(s).outputTokens,382);assert.equal(summary(s).costUsd,null);
+  assert.match(x.report(),/Largest context: unknown \(codex reports no context size\)/);
+  assert.match(x.report(),/\| 01-a \| landed \| \w+ \| 2 \| unknown \|/);
+  assert.doesNotMatch(x.report(),/0k|list prices/);
+});
+
+test('a failed codex session is a usage limit only by its error, not by answers or command output',async t=>{
+  const c=clock(t),x=setup(t,[{fail:"You've hit your usage limit."},{write:{'a.txt':'a\n'}},PASS],codex);
+  const s=await x.run({sleep:c.sleep,poll:600000});
+  assert.equal(s.status,'complete');assert.equal(s.limits.length,1);assert.equal(s.steps['01-a'].output,null);
+  const y=setup(t,Array(3).fill({fail:'stream broke',output:'429 rate limit quota'}),codex);
+  const failed=await y.run({sleep:c.sleep,poll:600000}).catch(e=>e);
+  assert.equal(failed.status,'agent-failed');assert.match(failed.message,/stream broke/);
+});
+
+test('codex needs its own model, may use xhigh, and has no helper or spending cap',async t=>{
+  for(const [config,message] of [['provider: codex\n',/codex needs a model/],['provider: codex\nmodel: opus\n',/Claude Code name/],['provider: other\n',/codex, claude or agy/],
+    ['provider: codex\nmodel: gpt-test\nhelper: x\n',/helper .*codex/],['provider: codex\nmodel: gpt-test\nspendCap: 5\n',/codex does not report/]])
+    await assert.rejects(setup(t,[],{program:fakeCodex,config}).run(),message);
+  await assert.rejects(setup(t,[],{...codex,briefs:{'01-a':'Commit: x\nModel: sonnet\n\nDo it.\n'}}).run(),/not a codex one/);
+  const config=loadConfig(setup(t,[],{program:fakeCodex,config:'provider: codex\nmodel: gpt-xhigh\neffort: xhigh\n'}).folder);
+  assert.equal(config.routes.code.model,'gpt-xhigh');assert.equal(config.routes.light.effort,'xhigh');assert.equal(config.helper,false);
 });

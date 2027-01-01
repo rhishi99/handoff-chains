@@ -19,6 +19,8 @@ export function resolveTrustedNative(command,env=process.env){
   }
   throw Error('Native executable '+command+' not found in absolute PATH entries; use an explicit executable or Node script');
 }
+// Agents installed with npm: the Node script behind each command shim, beside it.
+const NPM_AGENTS={codex:['node_modules','@openai','codex','bin','codex.js']};
 /** Resolve only official known Windows npm shims. Never run a command shell. */
 export function resolveInvocation(command,args,{cwd=process.cwd(),env=process.env}={}){
   if(process.platform!=='win32')return {command,args};
@@ -28,7 +30,7 @@ export function resolveInvocation(command,args,{cwd=process.cwd(),env=process.en
   const shim=['.cmd','.bat','.ps1'].includes(ext);
   // Explicit paths represent the reviewed workflow's own selection. Bare
   // native commands are resolved absolutely so Windows cannot prefer cwd.
-  if(!['npm','npx','opencode'].includes(name)){
+  if(!['npm','npx','opencode',...Object.keys(NPM_AGENTS)].includes(name)){
     if(shim)throw Error('Windows script shims require an explicit native executable or Node script; shell execution is disabled');
     return {command:specified?command:resolveTrustedNative(command,env),args};
   }
@@ -38,8 +40,9 @@ export function resolveInvocation(command,args,{cwd=process.cwd(),env=process.en
     const native=path.join(dir,name+'.exe');
     if(!ext&&regularFile(native))return {command:native,args};
     if(!regularFile(path.join(dir,name+'.cmd')))continue;
-    if(name==='npm'||name==='npx'){
-      const js=path.join(dir,'node_modules','npm','bin',name+'-cli.js');
+    const script=name==='npm'||name==='npx'?['node_modules','npm','bin',name+'-cli.js']:NPM_AGENTS[name];
+    if(script){
+      const js=path.join(dir,...script);
       if(regularFile(js))return {command:regularFile(path.join(dir,'node.exe'))?path.join(dir,'node.exe'):process.execPath,args:[js,...args]};
     }else{
       const exe=path.join(dir,'node_modules','opencode-ai','bin','opencode.exe');

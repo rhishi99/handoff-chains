@@ -1,0 +1,36 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {resolveInvocation} from '../src/platform.js';
+
+const windows={skip:process.platform!=='win32'&&'Windows npm shims'};
+function folder(t,...files){
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'chain-platform-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  for(const f of files){fs.mkdirSync(path.dirname(path.join(dir,f)),{recursive:true});fs.writeFileSync(path.join(dir,f),'')}
+  return dir;
+}
+const script=path.join('node_modules','@openai','codex','bin','codex.js');
+
+test('elsewhere than Windows, codex is started as it is',{skip:process.platform==='win32'&&'not Windows'},t=>{
+  const dir=folder(t,'codex.cmd',script);
+  assert.deepEqual(resolveInvocation('codex',['exec'],{env:{PATH:dir}}),{command:'codex',args:['exec']});
+});
+
+test('the codex npm shim becomes Node and its script',windows,t=>{
+  const dir=folder(t,'codex.cmd',script),want={command:process.execPath,args:[path.join(dir,script),'exec']};
+  assert.deepEqual(resolveInvocation('codex',['exec'],{env:{PATH:dir}}),want);
+  assert.deepEqual(resolveInvocation(path.join(dir,'codex.cmd'),['exec'],{env:{PATH:''}}),want);
+});
+
+test('codex is never taken from the current folder or a relative PATH entry',windows,t=>{
+  const dir=folder(t,'codex.cmd',script),before=process.cwd();
+  process.chdir(dir); // restored before the folder is removed
+  try{assert.throws(()=>resolveInvocation('codex',[],{cwd:dir,env:{PATH:'.'}}),/not found/)}finally{process.chdir(before)}
+});
+
+test('a codex shim without its script is refused',windows,t=>{
+  assert.throws(()=>resolveInvocation('codex',[],{env:{PATH:folder(t,'codex.cmd')}}),/Cannot resolve codex/);
+});
