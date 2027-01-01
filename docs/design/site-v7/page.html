@@ -79,6 +79,8 @@ footer{padding-block:72px 44px}.foot{display:flex;flex-wrap:wrap;align-items:cen
 .play{grid-template-columns:auto 1fr;gap:4px 14px}.play input{grid-row:2;grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:root,.tank i,.grow,.dot{animation:none}}
 :root.stopped{animation-play-state:paused}
+.agents{display:grid;gap:0 clamp(36px,6vw,88px);margin-top:36px}.agents li{display:flex;gap:20px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}.agents h4{margin:0;font-size:18px;font-weight:600;line-height:1.3}.agents p{color:var(--mid);margin-top:3px}.plate{flex:none;display:grid;place-items:center;width:112px;height:56px;padding:9px 12px;border-radius:10px;background:#eceef0}.plate img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+@media(min-width:900px){.agents{grid-template-columns:1fr 1fr}}
 .nw,td code{white-space:nowrap}
 </style><noscript><style>button,.play,.js{display:none}</style></noscript></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">/*SYMBOLS*/</svg>
@@ -90,7 +92,18 @@ footer{padding-block:72px 44px}.foot{display:flex;flex-wrap:wrap;align-items:cen
 <div class="act"><a class="btn" href="#task">See an example</a><a class="btn quiet" href="#start">Install</a></div></div><div class="spot"><canvas id="chain" aria-hidden="true"></canvas></div><button class="pause">Pause motion</button></div></header>
 
 <section id="how"><div class="w"><h2>How it works</h2><p class="lead">You start it once. Each task gets a new Claude Code session, then your tests, then a review by a second session. You do not have to watch.</p>
-<figure class="flow">/*WIDE*//*TALL*/</figure></div></section>
+<figure class="flow">/*WIDE*//*TALL*/</figure>
+<h2 style="margin-top:clamp(72px,8vw,112px)">Which AI agents it works with</h2><p class="lead">Two agents can run your tasks today. You choose one for each folder of tasks.</p>
+<ul class="agents">
+<li><span class="plate"><img src="../../../site/assets/agents/claude-code.svg" alt="" width="104" height="44"></span><div><h4>Claude Code</h4><p>Runs tasks and reviews. This is the default.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/antigravity.svg" alt="" width="104" height="44"></span><div><h4>Antigravity CLI</h4><p>Runs tasks and reviews. Set <code>provider: agy</code> and a model.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/codex-cli.svg" alt="" width="104" height="44"></span><div><h4>Codex CLI</h4><p>Can write the task files with the included skill. Cannot run them yet.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/opencode.svg" alt="" width="104" height="44"></span><div><h4>OpenCode</h4><p>Can write the task files with the included skill. Cannot run them yet.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/github-copilot-cli.svg" alt="" width="104" height="44"></span><div><h4>GitHub Copilot CLI</h4><p>Not supported yet.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/gemini-cli.svg" alt="" width="104" height="44"></span><div><h4>Gemini CLI</h4><p>Not supported yet.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/cursor.svg" alt="" width="104" height="44"></span><div><h4>Cursor</h4><p>Not supported yet.</p></div></li>
+</ul>
+<p class="also">Our separate tool <a href="https://github.com/rhishi99/handoff">Handoff</a> saves notes between AI sessions and has a skill for all seven. Handoff Chains does not need it and never installs it for you. Names and logos belong to their owners, who are not affiliated with this project.</p></div></section>
 
 <section id="task" class="light"><div class="w"><h2>One task, from text file to commit</h2><p class="lead">Example: shoppers want to filter search results by a maximum price.</p><ol class="stair">
 <li><div><h3>You write the task</h3><p>Say what you want, which files may change, which test must pass, and what the commit message is. Each task also gets a review. Add <code>Review: no</code> to skip it.</p></div><pre><b>02-search-filters.md</b><i>Commit:</i> feat(search): filter by price
@@ -136,11 +149,15 @@ fix(cart): add delivery fee
 <caption id="cmp-cap">Handoff Chains and four similar projects</caption>
 <thead><tr><th scope="col">Feature</th><th scope="col">Handoff Chains</th><th scope="col"><a href="https://github.com/frankbria/ralph-claude-code">frankbria/<wbr>ralph-claude-code</a></th><th scope="col"><a href="https://github.com/kris-hansen/comanda">kris-hansen/<wbr>comanda</a></th><th scope="col"><a href="https://github.com/Fornace/claude-overnight">Fornace/<wbr>claude-overnight</a></th><th scope="col"><a href="https://github.com/hareware-labs/cq">hareware-labs/<wbr>cq</a></th></tr></thead>
 <tbody>
+<tr><th scope="row">AI agents it runs</th><td>Claude Code, Antigravity CLI</td><td>Claude Code</td><td>Claude Code, Gemini CLI, Codex, Kimi Code</td><td>Claude sessions, with models from several providers</td><td>Claude Code</td></tr>
 <tr><th scope="row">List of tasks</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Workflow files, not a task list</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Plans tasks from one goal, or takes a task file</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
 <tr><th scope="row">New session per task</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Keeps one session by default; <code>--no-continue</code> starts fresh</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
 <tr><th scope="row">Waits for the usage limit</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> At the 5-hour limit</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Waits on rate limits</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
 <tr><th scope="row">Test gate run by the tool</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Tests you name</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Quality gates with your tests</td><td>Not documented</td><td>Not documented</td></tr>
 <tr><th scope="row">Review by a second session</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> On by default</td><td>Not documented</td><td>In workflows you write</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> After each wave</td><td>Not documented</td></tr>
+<tr><th scope="row">Allowed files checked per task</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> <code>Allowed</code></td><td>Limits tools; file limits not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Allowed paths</td><td>Not documented</td><td>Not documented</td></tr>
+<tr><th scope="row">Failed task</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> One repair, a second try at the end, work kept on its own branch</td><td>Marked as failed and skipped</td><td>Retry, abort or skip policy</td><td>Unmerged branches are kept</td><td>Retried up to 3 times</td></tr>
+<tr><th scope="row">Continues after a stop</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Same command again</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> <code>--resume-queue</code></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> From the last checkpoint</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
 <tr><th scope="row">Dollar cap</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> <code>spendCap</code>, off by default, Claude Code only</td><td>E2B sandbox runs only</td><td>Not documented</td><td>Extra usage only</td><td>Shows cost; no cap documented</td></tr>
 <tr><th scope="row">Windows</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Not documented</td><td>Not documented; names macOS and Linux</td></tr>
 </tbody></table></div>

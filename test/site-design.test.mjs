@@ -21,7 +21,7 @@ test('site design: index.html is what build.cjs makes from page.html',()=>{
  }finally{rmSync(copy,{recursive:true,force:true})}
 });
 
-test('site design: the comparison table has five tools, seven rows and no empty cell',()=>{
+test('site design: the comparison table has five tools, eleven rows and no empty cell',()=>{
  const when=section('when','code'),table=when.match(/<table>[\s\S]*?<\/table>/)?.[0];
  assert.ok(table,'table in #when');
  assert.doesNotMatch(table,/\\n/,'no literal backslash-n in the table');
@@ -31,7 +31,7 @@ test('site design: the comparison table has five tools, seven rows and no empty 
  assert.deepEqual(columns.slice(1),['Handoff Chains','frankbria/ralph-claude-code','kris-hansen/comanda','Fornace/claude-overnight','hareware-labs/cq']);
  for(const tool of columns.slice(2))assert.ok(table.includes(`href="https://github.com/${tool}"`),tool);
  const rows=[...table.match(/<tbody>[\s\S]*<\/tbody>/)[0].matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map(m=>m[1]);
- assert.equal(rows.length,7);
+ assert.equal(rows.length,11);
  for(const row of rows){
   assert.match(row,/^<th scope="row">[^<]+<\/th>/);
   const cells=[...row.matchAll(/<td>([\s\S]*?)<\/td>/g)].map(m=>m[1]);
@@ -42,6 +42,18 @@ test('site design: the comparison table has five tools, seven rows and no empty 
    if(cell.includes('✓'))assert.match(cell,/<span class="sr">Yes<\/span>/);
   }
  }
+});
+
+test('site design: every agent has a logo, and only the providers the runner accepts are said to run tasks',()=>{
+ const items=[...section('how','task').matchAll(/<li><span class="plate"><img src="\.\.\/\.\.\/\.\.\/(site\/assets\/agents\/[a-z-]+\.svg)"[\s\S]*?<h4>([^<]+)<\/h4><p>([\s\S]*?)<\/p>/g)];
+ assert.equal(items.length,7);
+ for(const [,file] of items){
+  const svg=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+  assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|href="http|url\(http/);
+ }
+ const briefs=readFileSync(new URL('../src/chain/briefs.js',import.meta.url),'utf8');
+ assert.ok(briefs.includes("['claude','agy'].includes(c.provider)"),'the providers changed: update the agent list on the site');
+ assert.deepEqual(items.filter(m=>m[3].startsWith('Runs tasks')).map(m=>m[2]),['Claude Code','Antigravity CLI']);
 });
 
 test('site design: the task section names the three routes',()=>{
