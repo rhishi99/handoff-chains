@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 (not on npm)
 
 - `spendCap` in `chain.yaml` pauses the chain at an amount in US dollars. The report shows the cost of each task. Claude Code only.
 - Fixed: a brief parked twice within one second stopped the chain.
@@ -15,6 +15,8 @@
 - A session that reaches `handoffAt` tokens hands its work to a fresh one. Usage limits are waited out to their reset time.
 - A session that ends early passes its `handoff` note from `.handoff/CURRENT.md` to the next one; `.handoff/` changes are never committed.
 - agy sessions recognise the same usage-limit messages as Claude Code sessions.
+- `handoff-chains check` accepts `--repo <path>`, like `run`.
+- `examples/chain/` holds a small chain folder you can copy.
 
 ## 0.1.0 — Windows revision (unpublished)
 
