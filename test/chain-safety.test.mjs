@@ -61,3 +61,11 @@ test('briefs: header rules, prose after the blank line, clear errors',t=>{
   fs.writeFileSync(path.join(folder,'chain.yaml'),'branch: main\n');assert.throws(()=>loadConfig(folder),/must not be main/);
   const noon=new Date(2027,0,1,12).getTime();assert.equal(parseUntil('08:00',noon),new Date(2027,0,2,8).getTime());assert.throws(()=>parseUntil('soon'),/needs a time/);
 });
+
+test('status --json returns valid JSON before a chain has started',t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'chain-status-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const folder=path.join(dir,'night');initFolder(folder);
+  const r=spawnSync(process.execPath,[bin,'status',folder,'--json'],{encoding:'utf8'});
+  assert.equal(r.status,0);
+  assert.deepEqual(JSON.parse(r.stdout),{status:'not-started'});
+});

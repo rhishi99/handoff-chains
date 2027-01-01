@@ -1,0 +1,30 @@
+{
+  "siteOnly": true,
+  "packages": [
+    {
+      "package": "three",
+      "version": "0.188.0",
+      "license": "MIT",
+      "tarballSha256": "6a831e501974e52888e996ef7f02dd6e4d964e469717f3171249a14049d8b8d9"
+    },
+    {
+      "package": "@fontsource-variable/geist",
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "tarballSha256": "848622d8a696589c04ce9be4f6298d1453488be9cdd16b6f107c05344a15349f"
+    },
+    {
+      "package": "@fontsource-variable/geist-mono",
+      "version": "5.3.1",
+      "license": "OFL-1.1",
+      "tarballSha256": "1e533c1e1587962c49ddb0b7f7460d0369831fce79ce8758a6844609aaa860de"
+    },
+    {
+      "package": "@esbuild/win32-x64",
+      "version": "0.27.5",
+      "license": "MIT",
+      "tarballSha256": "258babad0ccaecb7240c9e53d3dc2f8bf700aafa8cd6fd663c83be92237f6f6c"
+    }
+  ],
+  "note": "Three and fonts bundled locally; esbuild Windows binary build tool is not shipped. Font files retained with OFL license; CSS embeds the same WOFF2 bytes for offline file:// preview."
+}

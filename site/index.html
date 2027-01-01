@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080a11">
+<meta name="robots" content="noindex, nofollow">
+<title>Handoff Chains — Parallel work. Proof built in.</title>
+<meta name="description" content="The local task-chain engine for coding agents. Run parallel workflows, verify exact Git snapshots, pause for approval and resume from durable checkpoints.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Handoff Chains">
+<meta property="og:title" content="Handoff Chains — Parallel work. Proof built in.">
+<meta property="og:description" content="Local task graphs, independent Git worktrees, deterministic gates and explicit approvals. MIT source preview.">
+<meta property="og:image" content="assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Handoff Chains: a luminous interlocking chain and the headline Parallel work. Proof built in.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Handoff Chains — Parallel work. Proof built in.">
+<meta name="twitter:description" content="A local durable task-chain engine for coding workflows.">
+<meta name="twitter:image" content="assets/social-preview.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"Handoff Chains","description":"Provider-neutral local task graph runner with Git worktrees, deterministic checks, durable receipts and explicit approvals.","version":"0.1.0","programmingLanguage":"JavaScript","runtimePlatform":"Node.js 22.13+","license":"https://opensource.org/license/mit","isAccessibleForFree":true}
+</script>
+<script src="assets/interaction.js" defer></script>
+<script src="assets/scene.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap nav-inner">
+<a class="brand" href="#main" aria-label="Handoff Chains home"><img src="assets/logo.svg" width="36" height="36" alt=""><span>handoff<span class="word-accent"> / </span>chains</span></a>
+<nav aria-label="Main navigation"><a href="#workflow">Workflow</a><a href="#quickstart">Quickstart</a><a href="proof.html">Evidence</a><a href="#demo">Demo</a></nav>
+<a class="nav-cta" href="#quickstart">Try the source <span aria-hidden="true">↗</span></a>
+</div></header>
+<main id="main">
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow hero-badge"><span class="live-dot"></span> LOCAL-FIRST ENGINE <span class="divider"></span> v0.1 PREVIEW</p>
+      <h1>Parallel work.<br><span>Proof built in.</span></h1>
+      <p class="hero-lede">A local task-chain engine for coding agents. Run scoped tasks side by side, check exact Git snapshots, pause for approval, and resume without replaying completed work.</p>
+      <div class="actions"><a class="button primary" href="#quickstart">Run the quickstart <span aria-hidden="true">→</span></a><a class="button secondary" href="#workflow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z" fill="currentColor"/></svg> See the workflow</a></div>
+      <div class="hero-meta"><span><i></i>MIT licensed</span><span><i></i>No account for the mock demo</span><span><i></i>Explicit permissions</span></div>
+    </div>
+    <div class="hero-art" id="hero-art" aria-hidden="true" data-renderer="fallback">
+      <div class="art-grid"></div><div class="art-halo"></div>
+      <img class="scene-fallback" src="assets/chain-art.svg" alt="">
+      <canvas id="chain-scene"></canvas>
+      <div class="art-label top"><span class="art-icon"></span><span>DEPENDENCY GRAPH<br><strong>Isolated execution</strong></span></div>
+      <div class="art-label bottom"><span class="art-icon tick">✓</span><span>ACCEPTED TREE<br><strong>Gate verified</strong></span></div>
+      <div class="art-index">01 — 03 <span></span> SCOPED / VERIFIED / RECORDED</div>
+    </div>
+  </div>
+  <div class="wrap headline-divider"><span>THE WORKFLOW, IN MOTION</span><span>LOCAL SIMULATION · NO MODEL CALLS</span></div>
+</section>
+<section class="wrap workflow-section" id="workflow" aria-label="Interactive workflow preview">
+  <div class="workspace" id="workflowDemo" data-phase="waiting">
+    <div class="workspace-top">
+      <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="workspace-title"><span class="mini-mark">⛓</span> release-workflow.yaml <span class="workspace-tag">DEMO</span></div>
+      <div class="workspace-status"><span class="status-dot"></span><span id="demo-status">Waiting for approval</span></div>
+    </div>
+    <div class="workspace-body">
+      <div class="graph-pane">
+        <div class="pane-title"><span>Task graph</span><span class="mono subdued">05 NODES · 2 LANES</span></div>
+        <div class="graph" aria-label="Example workflow: plan splits into backend and docs, both check gates, join at approval and then record proof.">
+          <svg class="graph-lines desktop-lines" viewBox="0 0 730 252" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="line-gradient"><stop stop-color="#7b83ff"/><stop offset="1" stop-color="#4ce0d2"/></linearGradient></defs><path class="path-first" d="M144 126H180Q199 126 199 105V64Q199 52 212 52H258M199 126V190Q199 201 212 201H258"/><path class="path-join" d="M428 52H468Q481 52 481 68V106Q481 126 493 126H518M428 201H468Q481 201 481 185V145Q481 126 493 126"/><path class="path-last" d="M640 126H730"/></svg>
+          <div class="node plan" data-node="plan"><div class="node-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12M6 12h8M6 18h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><strong>Plan</strong><small>scope defined</small><span class="node-state">Complete</span></div>
+          <div class="lanes"><span class="lane-label">PARALLEL WORKTREES</span>
+            <div class="node" data-node="backend"><div class="node-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6-6 6 6 6m6-12 6 6-6 6" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><strong>Backend</strong><small>src/** · check</small></div><span class="node-state">Pass</span></div>
+            <div class="node" data-node="docs"><div class="node-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8l4 4v12H6zM14 4v5h4M9 13h6M9 16h6" stroke="currentColor" fill="none" stroke-width="1.6" stroke-linejoin="round"/></svg></div><div><strong>Docs</strong><small>docs/** · check</small></div><span class="node-state">Pass</span></div>
+          </div>
+          <div class="node approval" data-node="approval"><div class="node-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></div><strong>Approval</strong><small>you decide</small><span class="node-state">Waiting</span></div>
+          <div class="node finish" data-node="proof"><div class="node-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18l-2-2-3 2-3-2-2 2zM9 8h6m-6 4h6m-6 4h4" stroke="currentColor" fill="none" stroke-width="1.6"/></svg></div><strong>Proof</strong><small>receipt</small><span class="node-state">Pending</span></div>
+        </div>
+        <div class="workspace-controls"><button id="demo-run" class="control-button" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 9 6-9 6Z" fill="currentColor"/></svg> Run demo</button><button id="demo-approve" class="control-button approve-button" type="button">Approve &amp; resume <span aria-hidden="true">→</span></button><button id="demo-reset" class="reset-button" type="button">Reset</button></div>
+        <noscript><p class="demo-caption">Static workflow illustration. Enable JavaScript to interact with the local demo.</p></noscript><p class="demo-caption" id="demo-description" aria-live="polite">Both lanes passed their checks. The chain will not continue until you approve.</p>
+      </div>
+      <aside class="event-pane"><div class="pane-title"><span>Run evidence</span><span class="mono subdued">ILLUSTRATIVE</span></div><div class="event-stack" id="demo-events">
+        <div class="event"><i></i><span>plan</span><code>complete</code></div>
+        <div class="event"><i></i><span>backend / gate</span><code>exit 0</code></div>
+        <div class="event"><i></i><span>docs / gate</span><code>exit 0</code></div>
+        <div class="event wait"><i></i><span>owner</span><code>waiting</code></div>
+      </div><div class="receipt-mini"><div class="receipt-title"><span>CHECKPOINT</span><span id="evidence-state">SAVED</span></div><strong id="evidence-main">2 / 2 gates passed</strong><p id="evidence-description">Approval is required before proof is recorded.</p></div>
+      <span class="demo-note">This is an interactive illustration, not a live agent run.</span></aside>
+    </div>
+  </div>
+</section>
+<section class="section wrap" id="capabilities">
+  <div class="section-heading"><p class="kicker"><span></span> WHY CHAINS</p><h2>Orchestration without<br>the <em>black box.</em></h2><p>Explicit graphs, independent work and evidence you can examine. Your repository stays yours.</p></div>
+  <div class="feature-grid">
+    <article class="feature large"><div class="feature-copy"><span class="feature-number">01 / ISOLATION</span><h3>Parallel lanes.<br>One accepted tree.</h3><p>Real command and agent tasks use isolated Git worktrees. Disjoint scopes run independently. A candidate lands only after required checks.</p></div><div class="feature-visual branch-visual" aria-hidden="true"><div class="branch-source"><span class="small-icon">⌘</span> main <span class="chip">clean</span></div><div class="branch-line"></div><div class="branch-row"><div><b>src/**</b><code>worktree a</code><span>✓ scope</span></div><div><b>docs/**</b><code>worktree b</code><span>✓ scope</span></div></div><div class="branch-line merge"></div><div class="branch-source final"><span class="small-icon">✓</span> accepted tree <span class="chip">verified</span></div></div></article>
+    <article class="feature"><div class="feature-copy"><span class="feature-number">02 / CONTROL</span><h3>Pause on purpose.</h3><p>Add operator approvals where they matter. Explicit grants define what commands and agents may run.</p></div><div class="feature-visual approval-visual" aria-hidden="true"><div class="approval-card"><div class="approval-glow"></div><span class="pause-icon">Ⅱ</span><strong>Approval required</strong><small>Waiting for you, not a model.</small><div class="approval-mock-button">Approve checkpoint →</div></div></div></article>
+    <article class="feature"><div class="feature-copy"><span class="feature-number">03 / RECOVERY</span><h3>Resume, don't replay.</h3><p>Inspect a parked step. Resolve an external or transient cause, explicitly retry and resume. Completed steps remain recorded.</p></div><div class="feature-visual recovery-visual" aria-hidden="true"><div><i></i><span>plan</span><b>complete</b></div><div><i></i><span>backend</span><b>complete</b></div><div class="failed"><i>!</i><span>check</span><b>parked</b></div><div class="future"><i></i><span>resume</span><b>pending</b></div></div></article>
+  </div>
+  <p class="boundary">Retry keeps the saved workflow and accepted commit; source or YAML changes require a new run. Worktrees are acceptance controls, not an OS sandbox.</p>
+</section>
+<section class="section evidence-section" id="evidence">
+  <div class="wrap evidence-layout">
+    <div class="evidence-copy"><p class="kicker"><span></span> VERIFIED, NOT HYPED</p><h2>A real model fix.<br><em>Two actual checks.</em></h2><p>A local Qwen2.5-Coder 1.5B model fixed a synthetic Python bug through the generic command adapter. The implementation and dependent verification passed. No account or API key was needed for that specific local model run.</p><a class="button secondary" href="proof.html">Read the verification record <span aria-hidden="true">↗</span></a><p class="fine">Not a claim of general coding autonomy or a successful hosted OpenCode edit.</p></div>
+    <div class="proof-panel"><div class="proof-panel-top"><span><i></i> RECORDED RUN</span><code>493aca0</code></div><div class="proof-panel-main"><span class="receipt-chip">✓ COMPLETE</span><h3>verified-local-qwen-fix</h3><p>Accepted Git snapshot</p><div class="diff"><code><span class="minus">− return a - b</span><span class="plus">+ return a + b</span></code></div><dl><div><dt>Implementation</dt><dd>1 attempt</dd></div><div><dt>Gate 1</dt><dd><span class="good">PASS</span> · exit 0</dd></div><div><dt>Dependent check</dt><dd><span class="good">PASS</span> · 3 assertions</dd></div><div><dt>Accepted commit</dt><dd>6a8e7f2</dd></div><div><dt>Source checkout</dt><dd>unchanged</dd></div></dl><a href="assets/final-evidence.json" download>Download recorded evidence (JSON) <span aria-hidden="true">↘</span></a></div></div>
+  </div>
+  <div class="wrap metrics"><article><span>WINDOWS TESTS</span><strong>61<span>/66</span></strong><p>5 platform-specific skips · 0 failed</p></article><article><span>UBUNTU WSL TESTS</span><strong>62<span>/66</span></strong><p>4 Windows-only skips · 0 failed</p></article><article><span>REAL PACKAGE WORKFLOW</span><strong>8<span>/8</span></strong><p>Acceptance checks on both platforms</p></article></div>
+  <div class="wrap source-note">Observed earlier v0.1 runtime and Windows release verification. macOS and remote CI have not been verified.</div>
+</section>
+<section class="section wrap quickstart" id="quickstart">
+  <div class="quickstart-copy"><p class="kicker"><span></span> GET STARTED</p><h2>From YAML to a<br><em>durable run.</em></h2><p>From a trusted source checkout, run the five-step mock workflow with Node.js 22.13 or later. It runs without an AI provider or account, then stops at real operator approval.</p><a class="text-link" href="assets/quickstart.yaml" download>Download the exact example <span aria-hidden="true">↘</span></a><p class="fine">Source preview only. The package is not published to npm. Git is required for real command and agent tasks.</p></div>
+  <div class="terminal"><div class="terminal-top"><div><i></i><i></i><i></i></div><span>terminal</span><button class="copy-button" type="button" data-copy="quickstart-code">Copy</button></div><pre id="quickstart-code"><code><span class="comment"># From the source checkout</span>
+npm ci --ignore-scripts
+npm test
+npm run start -- validate examples/quickstart.yaml
+npm run start -- run examples/quickstart.yaml
+
+<span class="comment"># Replace RUN_ID with the printed ID</span>
+npm run start -- status RUN_ID
+npm run start -- approve RUN_ID review
+npm run start -- resume RUN_ID
+npm run start -- report RUN_ID --json</code></pre><div class="terminal-foot"><span class="status-dot"></span> Use the same directory or explicit --home for follow-up commands.</div><div class="copy-feedback" id="copy-feedback" aria-live="polite"></div></div>
+</section>
+<section class="section wrap demo-section" id="demo"><div class="section-heading horizontal"><div><p class="kicker"><span></span> SEE THE EVIDENCE</p><h2>28 seconds.<br><em>Real test artifacts.</em></h2></div><p>Edited, silent recap of the local-model test. The original clip uses the earlier v0.1 visual identity and is not a live screen recording.</p></div><div class="video-frame"><video controls preload="none" poster="assets/flux-evidence-poster.png" aria-label="Edited real local model test evidence recap, silent"><source src="assets/verified-demo.mp4" type="video/mp4"><a href="assets/verified-demo.mp4">Download the edited recap</a></video></div><p class="fine demo-links"><a href="assets/verified-demo-evidence.json" download>Download the original recorded evidence</a> · <a href="assets/demo.mp4">Earlier illustrative concept film</a></p></section>
+<section class="wrap trust-section" id="limitations"><div class="trust-content"><p class="kicker"><span></span> LOCAL BY DESIGN</p><h2>You're still the operator.</h2><p>Handoff Chains runs explicitly trusted workflows. No automatic pushes, deployments or hidden paid fallback. Keep prompts and receipts free of secrets. Handoff remains a separate related open-source session-continuity project.</p><a class="text-link" href="proof.html#provider">Read provider limits and trust boundaries ↗</a></div><div class="trust-mark" aria-hidden="true"><img src="assets/logo.svg" alt=""></div></section>
+</main>
+<footer><div class="wrap footer-inner"><a class="brand" href="#main"><img src="assets/logo.svg" width="34" height="34" alt=""><span>handoff<span class="word-accent"> / </span>chains</span></a><p>MIT · v0.1 private source preview · No public deployment</p><a href="proof.html">Evidence ↗</a></div></footer>
+</body>
+</html>

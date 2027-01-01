@@ -48,7 +48,7 @@ export async function chainCommand(raw){
   if(cmd==='stop'){fs.writeFileSync(path.join(folder,'STOP'),'stop\n');console.log('Stop requested. Remove '+path.join(folder,'STOP')+' before the next run.');return}
   if(cmd==='status'){
     const s=readState(folder);
-    if(!s)console.log('Not started');else console.log(flags.json?JSON.stringify(summary(s),null,2):reportText(s,loadConfig(folder)));
+    if(!s)console.log(flags.json?JSON.stringify({status:'not-started'},null,2):'Not started');else console.log(flags.json?JSON.stringify(summary(s),null,2):reportText(s,loadConfig(folder)));
     return;
   }
   if(!flags['allow-agent'])throw new Error('run starts the agent (Claude Code or agy) with permission checks off, and runs the commands in chain.yaml. Add --allow-agent if you trust this folder and repository');

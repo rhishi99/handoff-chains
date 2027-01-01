@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {loadConfig,initFolder} from '../src/chain/briefs.js';
+import {reportText} from '../src/chain/report.js';
 import {setup,git,brief,PASS,fakeAgy} from '../test-support/chain-setup.mjs';
 
 const good={write:{'a.txt':'a\n'}},bad={write:{'b.txt':'BROKEN\n'}};
@@ -69,4 +70,11 @@ test('provider agy with push saves landed and parked work while keeping agy and 
   assert.equal(git(x.remote,'rev-parse','main'),main);
   assert.match(x.report(),/Largest context: unknown \(agy reports no token counts\)/);
   assert.match(x.report(),/Pushed to `origin`: `chain\/chain`/);
+});
+
+test('report hides a push error recorded for a different remote',()=>{
+  const state={name:'chain',status:'complete',message:null,branch:'chain/chain',worktree:'/tmp/wt',startedAt:'2027-01-01T00:00:00.000Z',steps:{},limits:[],push:{remote:'origin',saved:{},error:'origin is empty'}};
+  assert.match(reportText(state,{provider:'claude',handoffAt:130000,push:'origin'}),/push FAILED/);
+  assert.match(reportText(state,{provider:'claude',handoffAt:130000,push:'backup'}),/Nothing was pushed\./);
+  assert.doesNotMatch(reportText(state,{provider:'claude',handoffAt:130000,push:'backup'}),/origin is empty/);
 });

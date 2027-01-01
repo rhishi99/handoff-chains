@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="t d">
+<title id="t">Handoff Chains — Parallel tasks. One gate.</title><desc id="d">Signal orange editorial banner, dark ink routing lines and paper field with parallel tasks rejoining at an approval gate.</desc>
+<rect width="1200" height="630" fill="#F1F3F0"/><rect width="1200" height="391" fill="#FF4D23"/>
+<g transform="translate(49 34)" fill="none" stroke="#0E1433" stroke-width="6"><path d="M2 18h9L20 6h9l9 12M11 18l9 12h9l9-12"/><path d="M42 3v30" stroke-width="11"/></g>
+<text x="115" y="62" fill="#0E1433" font-family="Arial,sans-serif" font-size="28" font-weight="700">handoff chains</text>
+<text x="1150" y="59" text-anchor="end" fill="#0E1433" font-family="Consolas,monospace" font-size="17">LOCAL / MIT / SOURCE PREVIEW</text>
+<g fill="#0E1433" font-family="Bahnschrift,Arial,sans-serif" font-weight="800" font-size="108">
+<text x="48" y="196">Parallel tasks.</text><text x="48" y="313">One gate.</text></g>
+<g transform="translate(0 414)" stroke="#0E1433" stroke-width="12" fill="none" stroke-linejoin="round">
+<path d="M75 73H245L335 22H550L640 73H805M245 73L335 124H550L640 73"/>
+<path d="M887 73H1127" stroke-dasharray="20 13"/>
+<g fill="#0E1433" stroke="none"><circle cx="75" cy="73" r="21"/><circle cx="440" cy="22" r="21"/><circle cx="440" cy="124" r="21"/></g>
+<g stroke="#F1F3F0" stroke-width="5"><path d="M65 73l8 8 12-14M430 22l8 8 12-14M430 124l8 8 12-14"/></g>
+<path d="M805 17h82v112h-82z" fill="#FF4D23"/><path d="M832 53v40M859 53v40" stroke-width="10"/>
+<circle cx="1127" cy="73" r="20" fill="#F1F3F0"/>
+</g>
+</svg>

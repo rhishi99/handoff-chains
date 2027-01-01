@@ -133,7 +133,7 @@ class Chain{
     if(head!==c.base){
       const [parent,body]=this.tree.git('log','-1','--format=%P%x00%B').split('\0');
       if(parent===c.base&&body.includes('Handoff-Chain-Step: '+c.step)){ // committed just before the crash
-        Object.assign(s.steps[c.step],{status:'landed',commit:head.slice(0,8),note:c.note??''});s.steps[c.step].passes++;s.current=null;
+        Object.assign(s.steps[c.step],{status:'landed',commit:head.slice(0,8),note:c.note??''});s.steps[c.step].passes++;s.current=null;delete s.steps[c.step].handoff;
         if(this.tree.dirty())this.tree.restore('HEAD');
         return true;
       }

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="t d">
+<title id="t">Handoff Chains — real test recap</title><desc id="d">Interchange poster for the historical edited local-model test evidence. Not a live screen recording.</desc>
+<rect width="1280" height="720" fill="#0E1433"/><rect width="1280" height="130" fill="#FF4D23"/>
+<path d="M50 64h16l13-17h14l13 17M66 64l13 17h14l13-17" stroke="#0E1433" stroke-width="7" fill="none"/><path d="M111 43v42" stroke="#0E1433" stroke-width="13"/>
+<text x="146" y="78" font-family="Arial,sans-serif" font-size="35" font-weight="700" fill="#0E1433">handoff chains</text>
+<text x="1225" y="78" font-family="Consolas,monospace" font-size="24" text-anchor="end" fill="#0E1433">28 SEC / EDITED RECAP</text>
+<g font-family="Bahnschrift,Arial,sans-serif" font-weight="800" font-size="100"><text x="55" y="270" fill="#F1F3F0">A real fix.</text><text x="55" y="390" fill="#FF4D23">Two verified checks.</text></g>
+<text x="57" y="472" fill="#F1F3F0" font-family="Arial,sans-serif" font-size="31">Local model · Synthetic Python bug · No account or API key</text>
+<g transform="translate(57 528)" fill="none" stroke="#FF4D23" stroke-width="8"><path d="M8 30H754"/><circle cx="20" cy="30" r="22" fill="#FF4D23"/><circle cx="375" cy="30" r="22" fill="#FF4D23"/><circle cx="734" cy="30" r="22" fill="#FF4D23"/></g>
+<g fill="none" stroke="#0E1433" stroke-width="5"><path d="M67 557l7 8 14-17M422 557l7 8 14-17M781 557l7 8 14-17"/></g>
+<g font-family="Consolas,monospace" font-size="25" fill="#F1F3F0"><text x="54" y="622">RED BEFORE</text><text x="380" y="622">IMPLEMENT PASS</text><text x="742" y="622">VERIFY PASS</text></g>
+<text x="55" y="682" fill="#F1F3F0" font-family="Consolas,monospace" font-size="20">Actual recorded evidence, edited recap — not a live screen capture</text>
+</svg>

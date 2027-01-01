@@ -26,9 +26,9 @@ test('a stopped step continues with its work; a commit made just before a crash 
   const file=path.join(x.folder,'logs/state.json'),before=JSON.parse(fs.readFileSync(file,'utf8'));
   const s=await x.run();
   assert.match(x.prompt(1),/was interrupted/);assert.equal(s.steps['01-a'].status,'landed');
-  fs.writeFileSync(file,JSON.stringify(before)); // as if the state was never saved after the commit
+  fs.writeFileSync(file,JSON.stringify({...before,steps:{...before.steps,'01-a':{...before.steps['01-a'],handoff:'stale note'}}})); // as if the state was never saved after the commit
   const again=await x.run();
-  assert.equal(again.steps['01-a'].status,'landed');assert.equal(x.calls(),3);assert.equal(git(x.wt,'rev-list','--count','HEAD'),'2');
+  assert.equal(again.steps['01-a'].status,'landed');assert.equal(again.steps['01-a'].handoff,undefined);assert.equal(x.calls(),3);assert.equal(git(x.wt,'rev-list','--count','HEAD'),'2');
 });
 
 test('already done and blocked are told apart from parked',async t=>{

@@ -1,0 +1,32 @@
+version: 1
+name: deterministic-dag
+maxParallel: 2
+budget: {maxAttempts: 4, timeoutMs: 30000}
+steps:
+  - id: a
+    type: shell
+    command: python3
+    args: ['-B', 'bench_task.py', 'a']
+    scope: ['out/a.txt', 'out/a-timing.json']
+    timeoutMs: 10000
+  - id: b
+    type: shell
+    command: python3
+    args: ['-B', 'bench_task.py', 'b']
+    scope: ['out/b.txt', 'out/b-timing.json']
+    timeoutMs: 10000
+  - id: c
+    type: shell
+    command: python3
+    args: ['-B', 'bench_task.py', 'c']
+    dependsOn: [a, b]
+    scope: ['out/c.txt']
+    timeoutMs: 10000
+  - id: verify
+    type: shell
+    command: python3
+    args: ['-B', 'bench_task.py', 'verify']
+    dependsOn: [c]
+    scope: ['out']
+    writes: false
+    timeoutMs: 10000

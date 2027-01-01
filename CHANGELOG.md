@@ -1,0 +1,33 @@
+# Changelog
+
+## Unreleased
+
+- Chains: run a folder of briefs with fresh Claude Code sessions, checks, review, one repair, parking and a second pass.
+- `push: origin` in `chain.yaml` saves the chain's own branches to a remote after every task. Off unless set; `init` sets it when `origin` exists.
+- Chains can run agy instead of Claude Code with `provider: agy` in `chain.yaml`.
+- A session that reaches `handoffAt` tokens hands its work to a fresh one. Usage limits are waited out to their reset time.
+- A session that ends early passes its `handoff` note from `.handoff/CURRENT.md` to the next one; `.handoff/` changes are never committed.
+- agy sessions recognise the same usage-limit messages as Claude Code sessions.
+
+## 0.1.0 — Windows revision (unpublished)
+
+- Two exact Opus reviews and three-palette mockups; Interchange identity, responsive site, new historic-evidence poster.
+- Fresh exact candidate checkout for every gate; combined checks even for no-commit steps.
+- Bounded state rename retries, guarded periodic checkpoint, unsigned Git, absolute native paths, shell-free Windows npm/npx/OpenCode, and best-effort timeout tree cleanup.
+- Repeatable repo selector, failure-aware summary, reader lanes and immutable retry boundary.
+- Local Windows suite and package acceptance passed with platform skips.
+
+## 0.1.0 — local source preview (unpublished)
+
+- Versioned YAML/JSON task DAG, nested chains, parallel scope reservations.
+- Isolated Git worktrees, deterministic test gates, serialized integration,
+  durable state, receipts and event logs, explicit approval and retry.
+- OpenCode, generic command and mock adapters. No automatic provider fallback.
+- Read-only conversion of Handoff release briefs and legacy task queues.
+- Catalog-plus-anonymous OpenCode free-model discovery and offline doctor.
+- Skills and local plugin packaging for Claude Code, Codex and OpenCode.
+- Controlled no-account local Qwen/llama.cpp example and recorded test evidence.
+- Original logo/banner, GitHub Pages-ready source preview, and demo assets.
+
+Limitations: local preview; no OS sandbox, distributed scheduler or automatic
+deployment. External hosted free model requests may fail quota or change price.

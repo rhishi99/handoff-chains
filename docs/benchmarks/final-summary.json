@@ -1,0 +1,30 @@
+{
+  "fresh_home": {
+    "handoff": {
+      "n": 3,
+      "median_ms": 1126.994,
+      "min_ms": 1071.889,
+      "max_ms": 1151.382
+    },
+    "comanda": {
+      "n": 3,
+      "median_ms": 656.281,
+      "min_ms": 626.884,
+      "max_ms": 729.247
+    }
+  },
+  "warm_home": {
+    "handoff": {
+      "n": 5,
+      "median_ms": 1028.229,
+      "min_ms": 979.524,
+      "max_ms": 1069.113
+    },
+    "comanda": {
+      "n": 5,
+      "median_ms": 623.896,
+      "min_ms": 623.294,
+      "max_ms": 748.242
+    }
+  }
+}

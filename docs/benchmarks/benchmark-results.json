@@ -1,0 +1,580 @@
+{
+  "scope": "Real local CLI deterministic command workload; no LLM calls, accounts, credentials, or remote operations. Not an apples-to-apples measure of git/task-durability semantics.",
+  "versions": {
+    "handoff_chains": {
+      "version": "0.1.0",
+      "core_commit": "6f27c5c98784fd99360e86986ec79f2c8c0791fc"
+    },
+    "comanda": {
+      "version": "v0.0.263",
+      "source_commit": "0a3cd8518ab311ab370bf503a66a6abf30c942a5",
+      "linux_amd64_archive_sha256": "417b74089d0e0c04964427fd8e087a5644bfdd24640b9baf2fcd74e852686e49",
+      "publisher_checksum_verified": true,
+      "source_and_release": "https://github.com/kris-hansen/comanda/releases/tag/v0.0.263"
+    }
+  },
+  "environment": {
+    "machine": "Linux x86_64",
+    "cpu_cores": 9,
+    "ram_gib": 9.7,
+    "kernel": "6.18.64",
+    "node": "24.24.0",
+    "subprocess_python": "3.13.5",
+    "subprocess_git": "2.47.3",
+    "credentials": "env allowlist, no inherited credentials; no model configured or invoked"
+  },
+  "method": {
+    "graph": "a,b parallel; c depends on a,b; verify depends on c",
+    "steps": 4,
+    "intentional_sleep_ms_per_step": 150,
+    "command": "python3 -B bench_task.py <step>",
+    "fresh_home_repetitions_per_tool": 3,
+    "warm_home_repetitions_per_tool": 5,
+    "untimed_warmups_per_tool": 1,
+    "process_timing": "monotonic wall clock from CLI subprocess invocation to exit, includes process startup and native engine overhead; excludes installs, fixture setup, output verification, and untimed warmup; OS filesystem caches not dropped",
+    "home_definition": "fresh empty home or same tool home reused after untimed warmup; every repetition used fresh process, fresh committed fixture and fresh Handoff run state",
+    "order": "alternate tool order by repetition parity",
+    "verification": "exact alpha/beta/alpha+beta output; independent per-root file timestamps and serial stdout proof confirm overlap and dependency order; Handoff state complete, exactly 4 attempts/receipts, 3 accepted commits; root checkout preserved; Comanda ordinary workflow writes direct in isolated benchmark fixture, no extra acceptance commits or durable per-step receipts observed",
+    "stage1_instrumentation_issue": "Exploratory first timed series stopped after 11 complete trace records when one Comanda parallel stdout marker missing despite exact output artifacts and exit 0. Full series repeated for both engines after adding per-root timing files; no first-series observations included in final medians."
+  },
+  "summary": {
+    "fresh_home": {
+      "handoff": {
+        "n": 3,
+        "median_ms": 1091.301,
+        "min_ms": 1075.604,
+        "max_ms": 1109.541
+      },
+      "comanda": {
+        "n": 3,
+        "median_ms": 626.562,
+        "min_ms": 623.339,
+        "max_ms": 821.653
+      }
+    },
+    "warm_home": {
+      "handoff": {
+        "n": 5,
+        "median_ms": 1086.757,
+        "min_ms": 1017.904,
+        "max_ms": 1276.522
+      },
+      "comanda": {
+        "n": 5,
+        "median_ms": 728.698,
+        "min_ms": 625.093,
+        "max_ms": 961.409
+      }
+    }
+  },
+  "tool_aggregate": {
+    "handoff": {
+      "measured_successes": 8,
+      "median_parallel_overlap_ms": 128.582,
+      "median_work_span_ms": 804.85,
+      "median_single_task_duration_ms": 150.687,
+      "all_original_checkouts_clean": true,
+      "accepted_commits_per_run": 3,
+      "durable_step_receipts_observed_per_run": 4,
+      "missing_stdout_markers_in_final_series": 0
+    },
+    "comanda": {
+      "measured_successes": 8,
+      "median_parallel_overlap_ms": 148.165,
+      "median_work_span_ms": 609.841,
+      "median_single_task_duration_ms": 150.722,
+      "all_original_checkouts_clean": false,
+      "accepted_commits_per_run": 0,
+      "durable_step_receipts_observed_per_run": null,
+      "missing_stdout_markers_in_final_series": 0
+    }
+  },
+  "raw_runs": [
+    {
+      "tool": "handoff",
+      "kind": "fresh_home",
+      "repetition": 1,
+      "elapsed_ms": 1091.301,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 125.036442,
+      "work_span_ms": 810.608505,
+      "step_durations_ms": {
+        "a": 150.689159,
+        "b": 150.53974,
+        "c": 150.794456,
+        "verify": 150.613473
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "fresh_home",
+      "repetition": 1,
+      "elapsed_ms": 626.562,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 143.64271,
+      "work_span_ms": 548.332681,
+      "step_durations_ms": {
+        "a": 150.684621,
+        "b": 150.613835,
+        "c": 150.715111,
+        "verify": 150.655887
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "fresh_home",
+      "repetition": 2,
+      "elapsed_ms": 821.653,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 164.263001,
+      "work_span_ms": 754.272757,
+      "step_durations_ms": {
+        "a": 169.397543,
+        "b": 164.299551,
+        "c": 150.804905,
+        "verify": 150.590266
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "fresh_home",
+      "repetition": 2,
+      "elapsed_ms": 1109.541,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 112.969632,
+      "work_span_ms": 799.091669,
+      "step_durations_ms": {
+        "a": 150.501916,
+        "b": 150.589826,
+        "c": 150.794001,
+        "verify": 150.632924
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "fresh_home",
+      "repetition": 3,
+      "elapsed_ms": 1075.604,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 138.132436,
+      "work_span_ms": 825.173552,
+      "step_durations_ms": {
+        "a": 159.689404,
+        "b": 154.322877,
+        "c": 150.959314,
+        "verify": 150.568855
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "fresh_home",
+      "repetition": 3,
+      "elapsed_ms": 623.339,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 150.070644,
+      "work_span_ms": 547.071625,
+      "step_durations_ms": {
+        "a": 150.48163,
+        "b": 150.993129,
+        "c": 150.758536,
+        "verify": 150.459151
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "warm_home",
+      "repetition": 1,
+      "elapsed_ms": 1034.98,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 130.143178,
+      "work_span_ms": 791.614408,
+      "step_durations_ms": {
+        "a": 150.789565,
+        "b": 150.57889,
+        "c": 150.711209,
+        "verify": 154.626297
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "warm_home",
+      "repetition": 1,
+      "elapsed_ms": 627.603,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 147.036886,
+      "work_span_ms": 561.449618,
+      "step_durations_ms": {
+        "a": 150.412732,
+        "b": 150.50962,
+        "c": 150.819853,
+        "verify": 151.474866
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "warm_home",
+      "repetition": 2,
+      "elapsed_ms": 961.409,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 130.754487,
+      "work_span_ms": 773.234819,
+      "step_durations_ms": {
+        "a": 152.331984,
+        "b": 150.634916,
+        "c": 150.728375,
+        "verify": 150.478577
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "warm_home",
+      "repetition": 2,
+      "elapsed_ms": 1276.522,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 127.02015,
+      "work_span_ms": 868.415541,
+      "step_durations_ms": {
+        "a": 150.820895,
+        "b": 153.075892,
+        "c": 151.00565,
+        "verify": 150.487019
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "warm_home",
+      "repetition": 3,
+      "elapsed_ms": 1144.934,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 96.495088,
+      "work_span_ms": 844.490342,
+      "step_durations_ms": {
+        "a": 150.711473,
+        "b": 150.918835,
+        "c": 150.900283,
+        "verify": 150.55673
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "warm_home",
+      "repetition": 3,
+      "elapsed_ms": 625.093,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 149.29368,
+      "work_span_ms": 550.897415,
+      "step_durations_ms": {
+        "a": 150.514693,
+        "b": 150.552397,
+        "c": 151.256323,
+        "verify": 150.660548
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "warm_home",
+      "repetition": 4,
+      "elapsed_ms": 728.698,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 144.883971,
+      "work_span_ms": 658.233148,
+      "step_durations_ms": {
+        "a": 150.829056,
+        "b": 151.3451,
+        "c": 150.645591,
+        "verify": 150.441718
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "warm_home",
+      "repetition": 4,
+      "elapsed_ms": 1086.757,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 134.59125,
+      "work_span_ms": 789.318999,
+      "step_durations_ms": {
+        "a": 152.315773,
+        "b": 150.57681,
+        "c": 150.624658,
+        "verify": 150.42592
+      }
+    },
+    {
+      "tool": "handoff",
+      "kind": "warm_home",
+      "repetition": 5,
+      "elapsed_ms": 1017.904,
+      "exit_code": 0,
+      "outcome": "complete",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": true,
+      "accepted_git_commits": 3,
+      "durable_step_receipts": 4,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 132.240703,
+      "work_span_ms": 776.6302,
+      "step_durations_ms": {
+        "a": 150.594437,
+        "b": 150.684053,
+        "c": 150.641359,
+        "verify": 150.522168
+      }
+    },
+    {
+      "tool": "comanda",
+      "kind": "warm_home",
+      "repetition": 5,
+      "elapsed_ms": 729.922,
+      "exit_code": 0,
+      "outcome": "exit0",
+      "artifact_check": true,
+      "dependency_order": true,
+      "parallel_overlap": true,
+      "original_checkout_untouched": false,
+      "accepted_git_commits": 0,
+      "durable_step_receipts": null,
+      "missing_stdout_markers": [],
+      "a_b_overlap_ms": 151.248528,
+      "work_span_ms": 670.13748,
+      "step_durations_ms": {
+        "a": 151.438628,
+        "b": 152.406474,
+        "c": 151.500433,
+        "verify": 150.774689
+      }
+    }
+  ],
+  "failure_recovery": {
+    "handoff": {
+      "first_exit": 1,
+      "first_status": "parked",
+      "first_steps": {
+        "a": {
+          "status": "complete",
+          "attempts": 1,
+          "reason": null
+        },
+        "b": {
+          "status": "complete",
+          "attempts": 1,
+          "reason": null
+        },
+        "c": {
+          "status": "parked",
+          "attempts": 1,
+          "reason": "exit 17"
+        },
+        "verify": {
+          "status": "blocked",
+          "attempts": 0,
+          "reason": "Dependency not complete: c"
+        }
+      },
+      "first_artifacts": {
+        "b.txt": "beta\n",
+        "a.txt": "alpha\n"
+      },
+      "first_elapsed_ms": 663.635,
+      "explicit_retry_exit": 0,
+      "retry_elapsed_ms": 104.94,
+      "resume_exit": 0,
+      "resume_status": "complete",
+      "resume_elapsed_ms": 650.988,
+      "final_steps": {
+        "a": {
+          "status": "complete",
+          "attempts": 1,
+          "reason": null
+        },
+        "b": {
+          "status": "complete",
+          "attempts": 1,
+          "reason": null
+        },
+        "c": {
+          "status": "complete",
+          "attempts": 2,
+          "reason": null
+        },
+        "verify": {
+          "status": "complete",
+          "attempts": 1,
+          "reason": null
+        }
+      },
+      "final_artifacts": {
+        "b.txt": "beta\n",
+        "c.txt": "alpha+beta\n",
+        "a.txt": "alpha\n"
+      },
+      "roots_reexecuted": false,
+      "durable_attempt_receipts": 5,
+      "original_source_clean": true
+    },
+    "comanda": {
+      "first_exit": 1,
+      "first_stdout_markers": [
+        "a",
+        "b"
+      ],
+      "first_artifacts": {
+        "b.txt": "beta\n",
+        "a.txt": "alpha\n"
+      },
+      "first_elapsed_ms": 324.966,
+      "failure_diagnostic_found": true,
+      "rerun_exit": 0,
+      "rerun_elapsed_ms": 620.767,
+      "final_artifacts": {
+        "b.txt": "beta\n",
+        "c.txt": "alpha+beta\n",
+        "a.txt": "alpha\n"
+      },
+      "roots_reexecuted": true,
+      "original_source_clean": false,
+      "notes": "Plain workflow rerun; did not test stateful agentic-loop retry/resume."
+    }
+  },
+  "comanda_named_worktree_probe": {
+    "source_guidance_declares_worktrees": true,
+    "attempted_worktrees_yaml": {
+      "repo": ".",
+      "trees": [
+        {
+          "name": "lane",
+          "new_branch": true
+        }
+      ],
+      "cleanup": false
+    },
+    "step_worktree": "lane",
+    "exit_code": 1,
+    "observed_error": "validation errors in step worktrees: input, model, action, output required",
+    "new_worktree_created": false,
+    "original_repo_head_unchanged": true,
+    "interpretation": "Pinned custom UnmarshalYAML switch lacks a worktrees case despite type and generation guide. This specific documented top-level YAML failed on this release; not a claim that all isolation modes in Comanda are impossible."
+  },
+  "not_measured": [
+    "LLM quality/token cost/latency",
+    "large repositories and OS cache cold starts",
+    "Comanda stateful agentic-loop retry/resume",
+    "Comanda configured agent-side worktrees outside the exact failed YAML probe",
+    "Cezar, Runspool and LangGraph performance",
+    "cross-OS reliability and long-run crash/restart resilience"
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "handoff-chains",
   "version": "0.1.0",
-  "description": "Local, provider-neutral durable task chains with explicit permissions",
+  "description": "Overnight task runner for Claude Code: a folder of tasks in, one tested branch out",
   "type": "module",
   "license": "MIT",
   "engines": {

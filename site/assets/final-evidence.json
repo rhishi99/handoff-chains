@@ -1,0 +1,97 @@
+{
+  "verifiedCoreCommit": "493aca0",
+  "observedResult": {
+    "schemaVersion": 1,
+    "runId": "verified-local-qwen-fix-myan0vgj-2db68813",
+    "workflow": "verified-local-qwen-fix",
+    "definitionDigest": "8f0c0999746f46df2598891328ad6433417893fb16632d211161f118df5792b6",
+    "status": "complete",
+    "attempts": 2,
+    "activeMs": 2547,
+    "integration": {
+      "base": "a6931061523448f2403243f34bb98d5097a693a5",
+      "acceptedHead": "6a8e7f225e91ee93f7a6fc8bbb707467200d2327",
+      "observedHead": "6a8e7f225e91ee93f7a6fc8bbb707467200d2327",
+      "clean": true,
+      "verified": true
+    },
+    "events": {
+      "digest": {
+        "sha256": "3a16e460813886d16d61063cda20b884dc9b48c2cd18229747eebc38a94642c4",
+        "bytes": 1008
+      },
+      "complete": true
+    },
+    "steps": [
+      {
+        "id": "implement",
+        "type": "agent",
+        "status": "complete",
+        "attempts": 1,
+        "commit": "6a8e7f225e91ee93f7a6fc8bbb707467200d2327",
+        "approvedHead": null,
+        "gateResults": [
+          {
+            "step": "implement",
+            "attempt": 1,
+            "gate": 1,
+            "combined": false,
+            "ok": true,
+            "exitCode": 0
+          }
+        ],
+        "evidence": [
+          {
+            "attempt": 1,
+            "receipt": {
+              "sha256": "40871bb247fc1b27f0a20daf3897bef535b85465cf6903c9e1ef4fa6855db534",
+              "bytes": 331
+            },
+            "stdout": {
+              "sha256": "3c93720b31a77e67b3cd1da2985f835c6400739326890263075f1072b553994a",
+              "bytes": 270
+            },
+            "stderr": null
+          }
+        ]
+      },
+      {
+        "id": "verify",
+        "type": "shell",
+        "status": "complete",
+        "attempts": 1,
+        "commit": null,
+        "approvedHead": null,
+        "gateResults": [],
+        "evidence": [
+          {
+            "attempt": 1,
+            "receipt": {
+              "sha256": "ce654ec358c2c7202a63bbdb65687ff086224a869fa178c33b4d196530337aed",
+              "bytes": 284
+            },
+            "stdout": {
+              "sha256": "5e39b9f126db32fac1dd62cdc3248895d9e8eb494fd6cbd002812016e0a8eb1e",
+              "bytes": 29
+            },
+            "stderr": null
+          }
+        ]
+      }
+    ],
+    "note": "Portable local evidence summary; excludes task prompts, raw output, error text, credentials and machine paths. Digests identify retained local files; they are not a signed attestation. A successful status is not a security guarantee or authorization to publish."
+  },
+  "provider": "Local Qwen2.5-Coder-1.5B-Instruct Q4_K_M via llama.cpp b13842, no signup or API key",
+  "before": "def add(a, b):\n    return a - b\n",
+  "after": "def add(a, b):\n    return a + b\n",
+  "redBeforeExitCode": 1,
+  "implementationGate": "PASS 3 arithmetic assertions",
+  "dependentReadOnlyGate": "PASS 3 arithmetic assertions",
+  "sourceCheckoutUnchanged": true,
+  "modelUsage": {
+    "promptTokens": 132,
+    "completionTokens": 25,
+    "totalTokens": 157
+  },
+  "measurementNote": "Active runner time excludes download and model server startup. Controlled synthetic patch example, not autonomous OpenCode editing."
+}

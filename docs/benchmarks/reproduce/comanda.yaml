@@ -1,0 +1,29 @@
+parallel-process:
+  a:
+    input: 'tool: python3 -B bench_task.py a'
+    model: NA
+    action: NA
+    output: STDOUT
+    tool:
+      allowlist: [python3]
+  b:
+    input: 'tool: python3 -B bench_task.py b'
+    model: NA
+    action: NA
+    output: STDOUT
+    tool:
+      allowlist: [python3]
+c:
+  input: 'tool: python3 -B bench_task.py c'
+  model: NA
+  action: NA
+  output: STDOUT
+  tool:
+    allowlist: [python3]
+verify:
+  input: 'tool: python3 -B bench_task.py verify'
+  model: NA
+  action: NA
+  output: STDOUT
+  tool:
+    allowlist: [python3]

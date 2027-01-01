@@ -1,0 +1,58 @@
+{
+  "kind": "real sanitized test evidence; edited recap, not live screen recording",
+  "source_commit": "5a83cd87d2cd6504977f344ec79ec449595c0883",
+  "workflow": "verified-local-qwen-fix",
+  "run_id": "verified-local-qwen-fix-myamlm37-2ceb6ade",
+  "status": "complete",
+  "attempts": 2,
+  "activeMs": 2487,
+  "accepted_integration_commit": "a0aebb169dae7dc58c542619f8ae440d34d1e4a2",
+  "original_source_commit": "3b2d101e1135efafe2ec2333f8d511fefa4e8375",
+  "original_checkout_clean_and_unchanged": true,
+  "fixture": {
+    "file": "calc.py",
+    "before": "def add(a, b):\n    return a - b",
+    "after": "def add(a, b):\n    return a + b",
+    "red_check": "AssertionError"
+  },
+  "model": {
+    "name": "qwen-coder-local",
+    "backend": "llama.cpp CPU local inference",
+    "setup": "no account or API key in this tested local inference",
+    "prompt_tokens": 132,
+    "completion_tokens": 25,
+    "raw_response": {
+      "replacement": "def add(a, b):\n    return a + b"
+    },
+    "validated": true,
+    "changed": "calc.py"
+  },
+  "checks": [
+    {
+      "step": "implement",
+      "source": "logs/implement-1-gate-1.log",
+      "output": "PASS 3 arithmetic assertions",
+      "receipt": "receipts/implement-1.json",
+      "exitCode": 0
+    },
+    {
+      "step": "verify",
+      "source": "logs/verify-1.log",
+      "output": "PASS 3 arithmetic assertions",
+      "receipt": "receipts/verify-1.json",
+      "exitCode": 0
+    }
+  ],
+  "source_files": [
+    "run.json",
+    "red-before.log",
+    "state/<run-id>/logs/implement-1.log",
+    "state/<run-id>/logs/implement-1-gate-1.log",
+    "state/<run-id>/logs/verify-1.log",
+    "state/<run-id>/receipts/implement-1.json",
+    "state/<run-id>/receipts/verify-1.json",
+    "fixture/calc.py",
+    "state/<run-id>/integration/calc.py"
+  ],
+  "limitations": "Single synthetic fixture, no live screen capture; activeMs is an observed recorded field for this run, not a benchmark or total setup time. No general model quality, security, or performance claims."
+}

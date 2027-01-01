@@ -1,0 +1,98 @@
+# Handoff Chains
+
+**Queue up coding tasks. Claude Code does them one by one.**
+
+Put one text file per task in a folder and run one command. Each change that passes your tests and a review becomes
+a commit on a separate branch. What fails is set aside for you. Run it overnight, or while you do something else.
+
+![Task files go one at a time through a new Claude Code session, your tests and a review. Passing work lands on one branch, failing work is set aside.](assets/how-it-works.svg)
+
+## Use it in three steps
+
+1. **Create a folder and write one brief per task.**
+
+   ```sh
+   handoff-chains init chains/night
+   ```
+
+   This creates `chain.yaml`, `_rules.md`, `_review.md`, and `01-example.md.txt`.
+   Add numbered `.md` files like `01-delivery-fee.md`:
+
+   ```md
+   Commit: fix(cart): total includes the delivery fee
+   Allowed: ^(src/cart|test/cart)
+   Tests: test/cart/total.test.js
+
+   The cart total in src/cart/total.js leaves out the delivery fee. Add it, with tests.
+   ```
+
+   Headers end at the first blank line. To use `Tests:`, uncomment `tests:` and the `Tests:` line in the generated `chain.yaml`.
+   Check every brief before you leave with `handoff-chains check chains/night`.
+
+2. **Run the chain.**
+
+   ```sh
+   handoff-chains run chains/night --allow-agent --until 08:00 --detach
+   ```
+
+   Watch progress with `handoff-chains status chains/night` or stop early with `handoff-chains stop chains/night`.
+   Run the same `run` command again to continue after a stop, restart or crash.
+
+3. **Review the branch.**
+
+   Passing commits land on `chain/night` (or the `branch` set in `chain.yaml`).
+   Failing work is saved on `parked/...` branches. Read `chains/night/logs/REPORT.md` for every result.
+
+## Install from this checkout
+
+This package is not published on npm. It needs Node.js 22.13+, Git, and Claude Code (or `agy`).
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm link
+```
+
+Without a global link, replace `handoff-chains` with `npm run start --`.
+
+## What happens to each task
+
+1. A fresh session does the work in the chain's own Git worktree and branch.
+2. The runner checks the change: something changed, only `Allowed` files were touched, no tests were deleted, and your test commands and `checks` pass.
+3. A second fresh session reviews the diff without edit tools (unless `review: false`).
+4. A failed check or review gets one repair try. If the repair breaks the checks, the earlier passing version is kept.
+5. Passing work is committed. Failing work is saved on a `parked/...` branch and gets one more pass at the end.
+
+If a session reaches `handoffAt` (130,000 tokens by default), it stops after the current tool and a fresh session continues the same brief.
+On a usage limit, the chain waits until the reset time and continues (or stops if reset is after `--until`).
+With `push: origin` in `chain.yaml`, the runner saves the chain's branch and `parked/...` branches after every task. `init` sets `push: origin` when that remote exists, or `push: false` otherwise.
+
+See [docs/chains.md](docs/chains.md) for all settings, handoff notes, and running several chains at once.
+
+## When to use it and when not
+
+- **Use it** for a backlog of clear, bounded coding tasks that automated tests can verify, in a repository you trust.
+- **Skip it** for open-ended design work that needs back-and-forth, untrusted code or prompts, or tasks with no tests.
+
+Briefs in one chain run one at a time. To work on separate parts of a repository in parallel, use one folder per chain.
+
+## Safety
+
+Sessions run with the agent's permission checks off (`--dangerously-skip-permissions`) so nobody has to answer prompts.
+That is why `--allow-agent` is required. This tool is not a sandbox: use it only on code and briefs you trust.
+
+Each chain works in its own worktree, refuses `main` and `master`, does not pass API keys unless listed in `env`, and blocks `git push` and the GitHub login for processes it starts.
+Only the runner itself pushes, and only when `push` is set in `chain.yaml`. It never forces a push, and it refuses the remote's default branch and empty remotes.
+
+## Using agy instead of Claude Code
+
+Set `provider: agy` and an explicit `model` (from `agy models`) in `chain.yaml` to run the Antigravity CLI instead of Claude Code.
+agy reports no token counts, keeps edit tools during review (the runner undoes changes), and retries quota errors every 10 minutes; see [docs/chains.md](docs/chains.md#limits-today).
+
+## The older YAML workflow engine
+
+The earlier declarative DAG engine (parallel steps, nested chains, approvals and OpenCode/mock adapters) is documented in [docs/workflows.md](docs/workflows.md) and [docs/architecture.md](docs/architecture.md).
+
+## License
+
+MIT. Independently authored. See [LICENSE](LICENSE).

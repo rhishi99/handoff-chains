@@ -1,4 +1,4 @@
-// Saves the chain's own branches to a remote after each task, so a dead laptop does not lose them.
+// Saves the chain's own branches to a remote after each task, so a dead computer does not lose them.
 // Only the runner pushes. The agents it starts stay cut off; see guardedEnvironment in worktree.js.
 import {git,gitRemote} from './worktree.js';
 

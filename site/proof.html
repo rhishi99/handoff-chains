@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#080a11">
+<title>Handoff Chains v0.1 — Source verification record</title>
+<meta name="description" content="Observed v0.1 development checks, real local-model smoke test, Handoff migration validation, and known limitations.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><div class="wrap nav-inner">
+<a class="brand" href="index.html" aria-label="Handoff Chains home"><img src="assets/logo.svg" width="36" height="36" alt=""><span>handoff<span class="word-accent"> / </span>chains</span></a>
+<nav aria-label="Main navigation"><a href="index.html#workflow">Workflow</a><a href="index.html#quickstart">Quickstart</a><a href="proof.html">Evidence</a><a href="index.html#demo">Demo</a></nav>
+<a class="nav-cta" href="index.html#quickstart">Try the source <span aria-hidden="true">↗</span></a>
+</div></header>
+<main class="wrap section" id="main">
+<div class="proof-intro">
+<p class="eyebrow ink">SOURCE PREVIEW / VERIFICATION RECORD</p>
+<h1>What actually ran.</h1>
+<p class="lede">Observed development receipts are separate from the illustrative website and concept video. The following is a sanitized description of tests on synthetic local fixtures and a read-only conversion of the public Handoff source repository.</p>
+<p><a class="inline-link" href="assets/evidence.json" download>Download the machine-readable evidence summary</a></p>
+</div>
+<div class="proof-list">
+<section class="proof-card" id="core">
+<p class="proof-key">OBSERVED / CORE</p>
+<h2>Fresh npm tarball and six-step workflow</h2>
+<dl><dt>Source</dt><dd><code>0ac2ac9</code>, Handoff Chains v0.1.0</dd><dt>Install</dt><dd>Built a tarball and installed it into a fresh independent location.</dd><dt>Result</dt><dd>Six steps complete after explicit operator approval and resume: plan, backend, docs, join, owner, release.</dd><dt>Worktrees</dt><dd>Concurrent backend and docs results landed as accepted Git commits. The dependent join and release stages completed after configured checks. Original source checkout remained unchanged.</dd><dt>Failure safety</dt><dd>Parked a failing step; its dependent was blocked while an independent step completed. A separate out-of-scope change was rejected, with the integration head unchanged.</dd></dl>
+<p>These are development fixtures, not performance benchmarks or proof that arbitrary subprocesses are sandboxed.</p>
+</section>
+<section class="proof-card" id="migration">
+<p class="proof-key">OBSERVED / MIGRATION</p>
+<h2>Real Handoff definitions imported</h2>
+<dl><dt>Source</dt><dd><a href="https://github.com/rhishi99/handoff/tree/24e586141ef0e5cbb3a6d13aaefd7f7307f2eea4">rhishi99/handoff @ 24e5861</a></dd><dt>Inputs</dt><dd>Seven numbered release briefs and 19 enabled tasks from its older queue.</dd><dt>Checks</dt><dd>Both converted definitions loaded through the Chains workflow schema; four importer tests passed.</dd><dt>Boundary</dt><dd>Validation only. Legacy tasks were not executed against Handoff, and the existing repository was not modified.</dd></dl>
+<p>Legacy model, commit, or release text does not itself authorize agent routing or external actions.</p>
+</section>
+<section class="proof-card" id="local-ai">
+<p class="proof-key">OBSERVED / LOCAL AI</p>
+<h2>A real model-generated fix</h2>
+<dl><dt>Model</dt><dd>Qwen2.5-Coder-1.5B-Instruct-GGUF (Q4_K_M), local CPU inference using llama.cpp.</dd><dt>Adapter</dt><dd>Generic command provider with a strict synthetic fixture-only validator.</dd><dt>Before</dt><dd>A Python addition function incorrectly returned <code>a - b</code>; its red test exited 1.</dd><dt>After</dt><dd>The model returned a replacement using <code>a + b</code>. The validated file was edited in the attempt worktree.</dd><dt>Evidence</dt><dd>Two real run steps completed: implement and verify. Per-step and dependent tests each passed three assertions. The original checkout remained clean and unchanged.</dd><dt>Credentials</dt><dd>No signup or API key was required for the tested local inference. Hardware, download storage and power remain the operator's costs.</dd></dl>
+<p>Model and runtime artifacts were not bundled. This narrow fixture does not establish general coding autonomy or success across arbitrary tasks.</p>
+<p>A later verified run on source commit <code>5a83cd8</code> completed two attempts and both actual checks. The following 28-second silent clip is an edited recap of its source artifacts, not a live screen recording.</p>
+<div class="demo-frame"><video controls preload="none" poster="assets/flux-evidence-poster.png" aria-label="Real local-model fixture test evidence, edited silent recap, not live screen recording"><source src="assets/verified-demo.mp4" type="video/mp4"><a href="assets/verified-demo.mp4">Download the real test-evidence recap.</a></video></div>
+<p class="demo-description"><a href="assets/verified-demo-evidence.json" download>Download this run's sanitized source evidence</a>. It includes the full run ID, commits, model response, exact check outputs, and observed recorded run fields.</p>
+<p class="demo-description"><a href="assets/final-evidence.json" download>Download the later final-run evidence</a>. The hardened 493aca0 runner completed both steps, passed the exact accepted-tree verification, and preserved its source checkout.</p>
+<p class="demo-description">After the final checkpoint-import change, 48/48 automated tests passed independently on Linux Node 22.24 and Node 24.24. Fresh local package verification passed; the final dependency audit reported zero known vulnerabilities. The final Windows Node 24.11.1 revision passed 61 of 66 tests; 5 platform-specific tests were skipped, with no failures. Ubuntu WSL Node 24.18.0 also passed 62 of 66 tests with 4 Windows-only skips and no failures. Fresh package acceptance passed on both platforms. Windows descendant cleanup was exercised on timeout, not every process-exit case. macOS remains unverified.</p>
+</section>
+<section class="proof-card" id="provider">
+<p class="eyebrow ink">LIMITS OBSERVED / OPENCODE</p>
+<h2>OpenCode was not a successful edit</h2>
+<ul>
+<li>OpenCode 1.19.6 listed 12 no-login free model entries during the test. The hosted request reached provider free usage limits, with no fixture update.</li>
+<li>A separate local 1.5B model trial connected but emitted tool-like text without executing a tool or changing the fixture. Its test failed.</li>
+<li>The successful local AI example used the generic command adapter, not a proven OpenCode editing run. Availability, pricing and quotas are controlled by providers; no hidden paid fallback or account rotation is used.</li>
+</ul>
+</section>
+<section class="proof-card" id="reproduce">
+<p class="eyebrow ink">SOURCE CHECKOUT / REPRODUCE</p>
+<h2>Start without a provider</h2>
+<p>From the trusted Handoff Chains source checkout, use Node.js 22.13 or newer. This exact five-step mock example is bundled with the source. Unlike the six-step QA fixture above, it does not exercise real Git file edits.</p>
+<pre class="command"><code>npm ci
+npm test
+npm run start -- validate examples/quickstart.yaml
+npm run start -- run examples/quickstart.yaml
+# Replace RUN_ID with the printed identifier:
+npm run start -- status RUN_ID
+npm run start -- approve RUN_ID review
+npm run start -- resume RUN_ID</code></pre>
+<p><a href="assets/quickstart.yaml" download>Download the actual quickstart definition</a>.</p>
+<p>For real and agent tasks, review command arguments and scopes first, use a disposable trusted project, and grant execution and agent permissions explicitly. A worktree is not an OS sandbox. Nothing is automatically pushed or published.</p>
+</section>
+</div>
+<div class="proof-footer"><a href="index.html">← Back to Handoff Chains</a></div>
+</main>
+<footer><div class="wrap footer-inner"><a class="brand" href="index.html"><img src="assets/logo.svg" width="34" height="34" alt=""><span>handoff<span class="word-accent"> / </span>chains</span></a><p>MIT · v0.1 private source preview · No public deployment</p><a href="proof.html">Evidence ↗</a></div></footer>
+</body>
+</html>

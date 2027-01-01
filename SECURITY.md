@@ -1,0 +1,23 @@
+# Security policy
+
+## Local v0.1 preview
+
+Handoff Chains executes **trusted** YAML/JSON workflows with explicitly authorized
+subprocesses and agents. Git worktrees, scopes, receipts, timeout handling and
+approval records are acceptance/recovery controls; they do not provide an
+operating-system or network sandbox. Do not run workflow files supplied by
+untrusted parties, do not supply secrets to a model, and apply the host's
+least-privilege permissions/sandbox policies.
+
+The engine never pushes or deploys automatically. A shell command or external
+agent has its own effects; the user is responsible for its authorization.
+
+## Report issues responsibly
+
+For a safety vulnerability, contact the repository maintainer privately or use
+GitHub's private security advisory/reporting feature when enabled. Include a
+minimal synthetic reproduction, affected version, expected behavior and impact.
+Do not publish credentials, private code, real exploit targets or unredacted
+logs in a public issue. No staffed SLA is promised for this local preview.
+
+For ordinary bugs, use the bug-report template. Linux and Windows development checks have passed with documented platform-specific skips. macOS and remote CI are unverified. Windows timeout/stop cleanup is best effort; it does not contain detached descendants or normal leader exit.

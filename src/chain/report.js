@@ -10,7 +10,7 @@ export function summary(state){
     alreadyDone:count('already-done'),pending:count('pending')+count('running'),sessions:steps.reduce((n,s)=>n+s.sessions,0),largestContext:unknown(steps.map(s=>s.peak),v=>Math.max(0,...v)),pushError:state.push?.error??null,outputTokens:unknown(steps.map(s=>s.output),v=>v.reduce((n,x)=>n+x,0)),limitWaits:state.limits.length};
 }
 function pushLines(state,config){
-  const saved=state.push?.remote===config.push?Object.keys(state.push?.saved??{}):[],error=config.push&&state.push?.error;
+  const same=state.push?.remote===config.push,saved=same?Object.keys(state.push?.saved??{}):[],error=config.push&&same&&state.push?.error;
   if(!saved.length&&!error)return ['Nothing was pushed.'];
   return [...(saved.length?['Pushed to `'+config.push+'`: '+saved.map(b=>'`'+b+'`').join(', ')+'.']:[]),...(error?['Last push FAILED, newer work is only on this computer: '+cell(error)]:[])];
 }

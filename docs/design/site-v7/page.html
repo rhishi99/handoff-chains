@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handoff Chains</title>
+<meta name="claude:search" content="Design mock of the Handoff Chains website, version 7. Handoff Chains runs a folder of coding tasks through Claude Code one by one and commits what passes your tests and a review to a separate branch.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+@property --mix{syntax:'<color>';inherits:true;initial-value:#8fc3cb}
+:root{--k:#0a0b0c;--line:#33383e;--silver:#d3d6db;--ink:#eceef0;--mid:#adb3bb;--l1:#e4e6ea;--l2:var(--mix);--l3:#6a717a;animation:mix 16s linear infinite}
+@keyframes mix{0%,100%{--mix:#8fc3cb}25%{--mix:#b3a2d4}50%{--mix:#d6a3b2}75%{--mix:#b4c79b}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:var(--k)}
+body{margin:0;position:relative;color-scheme:dark;background:var(--k);color:var(--ink);font:400 17px/1.55 "Host Grotesk",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,pre{margin:0;padding:0}ol,ul{list-style:none}
+h1,h2,h3{font-weight:600;line-height:1.06;letter-spacing:-.03em;text-wrap:balance}
+h1{font-size:clamp(38px,4.9vw,66px)}h2{font-size:clamp(30px,3.7vw,50px)}h3{font-size:22px;line-height:1.25;letter-spacing:-.015em}
+a{color:inherit;text-underline-offset:.22em}
+code,pre{font-family:"Geist Mono",Consolas,monospace;font-size:14.5px}code{overflow-wrap:anywhere}
+pre{white-space:pre-wrap;line-height:1.7;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#sea{position:absolute;left:0;top:0;width:100%;z-index:0;pointer-events:none;display:none}.live #sea{display:block}
+.w{position:relative;z-index:1;max-width:1240px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
+section{padding-block:clamp(84px,9.5vw,136px)}
+.lead{font-size:19px;max-width:58ch;text-wrap:pretty}
+h2+.lead{margin-top:16px;color:var(--mid)}
+.light{background:var(--silver);color:var(--k);color-scheme:light;--mid:#3b4046;--line:#8d939b}
+button,.btn{font:600 16px "Host Grotesk",Arial,sans-serif;min-height:46px;padding:0 20px;border:0;border-radius:10px;cursor:pointer;background:var(--ink);color:var(--k)}
+.btn{display:inline-flex;align-items:center;text-decoration:none}.quiet{background:#24282d;color:var(--ink)}button:hover,.btn:hover{filter:brightness(1.12)}
+.pause{font-size:14px;min-height:44px;padding:0 14px;background:#0a0b0ccc;color:var(--mid)}
+.hero{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-bottom:40px}.hero .w{width:100%}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding-block:20px}
+nav a{padding:10px 0;font-weight:500;text-decoration:none}nav a:hover{text-decoration:underline}
+.logo{display:flex;align-items:center;gap:11px;margin-right:auto;font-weight:600;font-size:21px;letter-spacing:-.03em;text-decoration:none}.logo svg{width:38px;height:38px}
+.top{flex:1;display:grid;align-items:center;gap:12px}
+.top .lead{max-width:30em;margin:24px 0 0;color:#d3d7dc}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.spot{position:relative;height:350px}#chain{position:absolute;inset:-20px -18px;width:calc(100% + 36px);height:calc(100% + 40px);pointer-events:none}
+.hero .pause{position:absolute;right:clamp(18px,4vw,40px);bottom:-16px}
+.peek{margin:26px 0 30px;max-width:31em;background:#0a0b0ce0;border-radius:14px;padding:16px 18px;font:500 14px/1.5 "Geist Mono",Consolas,monospace;outline:1px solid #33383e}.peek p{color:#fff;overflow-wrap:anywhere}.peek p::before{content:"$ ";color:#8fc3cb}.peek dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 22px}.peek dt{color:#adb3bb}.peek dd{margin:0}.ok{color:#b9d49a}.no{color:#e6a3b4}
+.go p{color:var(--mid)}.go .term{display:flex;flex-direction:column;align-items:flex-start;border-radius:18px;padding:20px}.steps .term pre{background:none;padding:0}.also{margin-top:36px;color:var(--mid);max-width:70ch}#night .two{margin-top:28px}
+.flow{margin:40px 0 0}.flow svg{display:block;width:100%;height:auto;border-radius:26px;outline:1px solid #33383e}.flow .fn{display:none}
+.steps{display:grid;gap:34px clamp(24px,3vw,44px);margin-top:48px}.steps p{color:var(--mid);margin:8px 0 16px}.steps pre{background:#15181b;border-radius:14px;padding:16px 18px;font-size:13.5px}.steps li{display:flex;flex-direction:column}.steps p{flex:1}
+.mem{display:grid;gap:28px clamp(24px,4vw,56px);margin-top:36px}.mem p{margin-top:12px;color:var(--mid)}.tank{height:64px;margin-top:14px;border-radius:14px;background:repeating-linear-gradient(90deg,#0000 0 calc(20% - 2px),#3a4047 calc(20% - 2px) 20%) #0a0b0c;overflow:hidden}.tank i{display:block;height:100%;transform-origin:left}
+.full{background:linear-gradient(90deg,#d3d6db 55%,#e6a3b4);animation:full 11s linear infinite}.fresh{background:#8fc3cb;transform:scaleX(.18);animation:fresh 2s linear infinite}
+@keyframes full{0%{transform:scaleX(0)}88%,97%{transform:none;opacity:1}100%{transform:none;opacity:0}}@keyframes fresh{0%{transform:scaleX(0)}85%,93%{transform:scaleX(.18);opacity:1}100%{transform:scaleX(.18);opacity:0}}
+.tree{display:block;width:100%;max-width:760px;height:auto;margin-top:36px;font-family:inherit}.grow{stroke-dasharray:100;animation:grow 9s ease-out infinite}.dot{transform-box:fill-box;transform-origin:center;animation:dot0 9s infinite}
+@keyframes grow{0%{stroke-dashoffset:100}45%,100%{stroke-dashoffset:0}}@keyframes dot0{0%,14%{transform:scale(0);opacity:1}18%,94%{transform:none;opacity:1}98%,100%{transform:none;opacity:0}}@keyframes dot1{0%,24%{transform:scale(0);opacity:1}28%,94%{transform:none;opacity:1}98%,100%{transform:none;opacity:0}}@keyframes dot2{0%,34%{transform:scale(0);opacity:1}38%,94%{transform:none;opacity:1}98%,100%{transform:none;opacity:0}}@keyframes dot3{0%,44%{transform:scale(0);opacity:1}48%,94%{transform:none;opacity:1}98%,100%{transform:none;opacity:0}}
+.stopped *{animation-play-state:paused!important}
+.stair{margin-top:52px;display:grid;gap:44px}.stair li{display:grid;gap:18px;align-items:start}.stair p{margin-top:8px;color:var(--mid);max-width:44ch}
+.stair pre{background:var(--k);color:var(--ink);border-radius:26px;padding:26px 28px;box-shadow:0 0 0 9px var(--ring,#c3c7cd)}
+.stair b{display:block;font-weight:500;color:#a3a9b1;margin-bottom:12px}.stair i{font-style:normal;color:#8fc3cb}.stair u{text-decoration:none;color:#e6a3b4}.stair s{text-decoration:none;color:#b9d49a}
+.night{margin-top:44px}
+.row{display:grid;grid-template-columns:190px minmax(0,1fr) 150px;align-items:center;gap:20px;min-height:58px;border-top:1px solid var(--line)}
+.row b{font-weight:600}.row em{font-style:normal;color:var(--mid);text-align:right}.row.landed em{color:var(--ink)}.row.parked em{color:#e2a9b8}
+.track{position:relative;height:24px}
+.track span{position:absolute;top:0;bottom:0;border-radius:3px;transform-origin:left}
+.work{background:var(--silver)}.check{background:linear-gradient(100deg,#8fc3cb,#b3a2d4 50%,#d6a3b2)}.repair{background:repeating-linear-gradient(115deg,#8b9199 0 3px,#2c3035 3px 7px)}.wait{border-block:1px dashed #6a717a;border-radius:0!important}
+.key{display:flex;flex-wrap:wrap;gap:8px 26px;color:var(--mid);font-size:15px;margin-top:20px}.key span::before{content:"";display:inline-block;width:26px;height:12px;border-radius:3px;margin-right:9px;background:var(--b)}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:26px}
+.play output{font-size:32px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--silver);background:none}
+.say{margin-top:18px;font-size:clamp(20px,2.2vw,26px);line-height:1.35;font-weight:500;letter-spacing:-.015em;min-height:4.1em;max-width:52ch}
+table{width:100%;border-collapse:collapse;margin-top:40px}th,td{text-align:left;vertical-align:top;padding:18px 24px 18px 0;border-top:1px solid var(--line)}
+thead th{border:0;color:var(--mid);font-weight:500;padding-bottom:10px}tbody th{font-weight:600;width:24%}td{width:38%;color:var(--mid)}td:last-child{color:inherit;font-weight:500}
+.two{display:grid;gap:0 clamp(36px,6vw,88px);margin-top:36px}.two li{padding:20px 0;border-top:1px solid var(--line)}.two p{color:var(--mid);margin-top:5px;max-width:56ch}
+.slab{margin-top:44px;background:var(--k);color:var(--ink);border-radius:26px;padding:clamp(24px,3vw,38px);display:grid;gap:14px clamp(36px,6vw,88px)}.slab h3{font-size:26px}.slab p{color:#c3c8ce}
+.duo{display:grid;gap:36px clamp(36px,6vw,88px);align-items:center}.duo p+p{margin-top:16px}
+.term{background:var(--k);color:var(--ink);border-radius:26px;padding:clamp(20px,3vw,34px)}.term button{margin-top:20px}
+footer{padding-block:72px 44px}.foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 32px}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.top .lead{max-width:27.5em}.spot{height:100%}#chain{inset:-90px -60px -40px -90px;width:calc(100% + 150px);height:calc(100% + 130px)}.two,.slab,.duo,.mem{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stair{gap:0}.stair li{grid-template-columns:repeat(100,minmax(0,1fr));gap:0}.stair li+li{margin-top:-26px}.stair pre{grid-row:1;position:relative}.stair li:not(:last-child) pre{padding-bottom:56px}.stair div{grid-row:1;padding-block:44px 50px}
+.stair li:nth-child(1) pre{grid-column:1/45}.stair li:nth-child(1) div{grid-column:49/90;padding-top:14px}
+.stair li:nth-child(2) pre{grid-column:20/64}.stair li:nth-child(2) div{grid-column:68/101}
+.stair li:nth-child(3) pre{grid-column:39/83}.stair li:nth-child(3) div{grid-column:4/36}
+.stair li:nth-child(4) pre{grid-column:57/101}.stair li:nth-child(4) div{grid-column:20/54}}
+@media(max-width:899px){nav a:last-child{display:none}}
+@media(max-width:700px){.flow .fw{display:none}.flow .fn{display:block}.peek{font-size:12.5px;padding:14px}.peek dl{gap:4px 14px}pre{font-size:13px}.term pre{font-size:12.5px}.term{padding:20px 16px}.stair pre{padding:20px 18px}.logo{width:100%}nav{gap:0 20px}nav a:not(.logo){font-size:15px}nav a:nth-last-child(2){display:none}
+.row{grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0}.track{grid-row:2;grid-column:1/-1}
+.play{grid-template-columns:auto 1fr;gap:4px 14px}.play input{grid-row:2;grid-column:1/-1}
+thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:16px 0}tbody th,td{display:block;width:auto;border:0;padding:3px 0}td::before{content:attr(data-l) ": ";font-weight:600}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:root,.tank i,.grow,.dot{animation:none}}
+:root.stopped{animation-play-state:paused}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">/*SYMBOLS*/</svg>
+<canvas id="sea" aria-hidden="true"></canvas>
+<header class="hero"><div class="w"><nav aria-label="Main"><a class="logo" href="#"><svg aria-hidden="true"><use href="#steps"/></svg>handoff chains</a><a href="#how">How it works</a><a href="#night">Example night</a><a href="#when">When to use it</a><a href="#code">Your code</a><a href="#start">Install</a></nav></div>
+<div class="w top"><div><h1>Queue up coding tasks. Claude&nbsp;Code does them one&nbsp;by&nbsp;one.</h1>
+<p class="lead">Put one text file per task in a folder and run one command. Each change that passes your tests and a review becomes a commit on a separate branch.</p>
+<div class="peek" role="img" aria-label="Example: one command runs a folder of three tasks. Two are committed, one of them after a repair. The third is set aside because its test still fails."><p>handoff-chains run chains/night --allow-agent</p><dl><dt>01-cart-fee.md</dt><dd class="ok">Committed</dd><dt>02-search-filters.md</dt><dd class="ok">Repaired, committed</dd><dt>03-login-redirect.md</dt><dd class="no">Test failed, set aside</dd></dl></div>
+<div class="act"><a class="btn" href="#task">See an example</a><a class="btn quiet" href="#start">Install from source</a></div></div><div class="spot"><canvas id="chain" aria-hidden="true"></canvas></div><button class="pause">Pause motion</button></div></header>
+
+<section id="how"><div class="w"><h2>How it works</h2><p class="lead">You start it once. Each task gets a new Claude Code session, then your tests, then a review. You do not have to watch.</p>
+<figure class="flow">/*WIDE*//*TALL*/</figure></div></section>
+
+<section id="task" class="light"><div class="w"><h2>One task, from text file to commit</h2><p class="lead">Example: shoppers want to filter search results by a maximum price.</p><ol class="stair">
+<li><div><h3>You write the task</h3><p>Say what you want, which files may change, which test must pass, and what the commit message is.</p></div><pre><b>02-search-filters.md</b><i>Commit:</i> feat(search): filter by price
+<i>Allowed:</i> ^(src/search|test/search)
+<i>Tests:</i> test/search/filter.test.js
+
+Let shoppers set a maximum price.
+Include items at exactly that price.</pre></li>
+<li><div><h3>Claude Code makes the change</h3><p>It works in a separate copy of your project. The session is new, so nothing is left over from the last task.</p></div><pre><b>src/search/filter.js</b><s>+ export const upTo = (items, max) =>
++   items.filter(i => i.price &lt; max)</s></pre></li>
+<li><div><h3>Your test finds a mistake</h3><p>Handoff Chains runs the test itself, so you do not rely on what the AI says. Claude Code gets one try to repair a failure.</p></div><pre><b>test/search/filter.test.js</b><u>Failed</u>  item at the maximum price is missing
+
+<u>-   items.filter(i => i.price &lt; max)</u>
+<s>+   items.filter(i => i.price &lt;= max)</s>
+
+<s>Passed</s></pre></li>
+<li><div><h3>A second session reviews it</h3><p>If the review passes, the change is committed to the branch and the next task starts. When all tasks are done, you read the report and merge what you want.</p></div><pre><b>Branch chain/night</b><s>feat(search): filter by price</s>
+fix(cart): add delivery fee
+
+<i>Next:</i> 03-login-redirect.md</pre></li></ol></div></section>
+
+<section id="night"><div class="w"><h2>Example: five tasks in one night</h2><p class="lead">You can also run it while you are in a meeting. Drag the slider to see what happens when a test fails or your usage limit is reached. The tasks and times are made up.</p>
+<div class="night" id="rows"></div>
+<div class="key"><span style="--b:var(--silver)">Working</span><span style="--b:linear-gradient(100deg,#8fc3cb,#b3a2d4 50%,#d6a3b2)">Tests and review</span><span style="--b:repeating-linear-gradient(115deg,#8b9199 0 3px,#2c3035 3px 7px)">Repair</span></div>
+<div class="play"><button id="play">Play the night</button><input id="time" type="range" min="0" max="460" value="460" aria-label="Time of night"><output id="clock" for="time">06:40</output></div>
+<p class="say" id="say"></p>
+<ul class="two">
+<li><h3>If a task still fails</h3><p>Its work is saved on its own branch and the next task starts. It gets one more try at the end.</p></li>
+<li><h3>If you reach your usage limit</h3><p>The run waits until the limit resets, then continues with the same task.</p></li>
+<li><h3>If your computer restarts</h3><p>Run the same command again. It continues where it stopped.</p></li>
+<li><h3>If you need it to stop by a certain time</h3><p>Add <code>--until 08:00</code>. Tasks that are left stay in the folder for the next run.</p></li></ul></div></section>
+
+<section id="when" class="light"><div class="w"><h2>Why not give Claude Code the whole list?</h2><p class="lead">One session has limited memory, and every task fills it up. Here each task starts with an empty one.</p>
+<div class="mem" role="img" aria-label="One long session fills up over five tasks. Handoff Chains starts each task with an empty session."><div><h3>One long session</h3><div class="tank"><i class="full"></i></div><p>Five tasks share one memory. Early details get lost.</p></div><div><h3>Handoff Chains</h3><div class="tank"><i class="fresh"></i></div><p>A new session for each task.</p></div></div>
+<h2 style="margin-top:clamp(72px,8vw,112px)">When to use it</h2><ul class="two">
+<li><h3>Small bugs you keep putting off</h3><p>Write one file per bug. Say how to see the bug and which test must pass after the fix.</p></li>
+<li><h3>Tests for older code</h3><p>Write one file per module. Allow changes only in the test folder.</p></li>
+<li><h3>Moving to a new library</h3><p>Write one file per folder. Each task builds on the commits before it.</p></li>
+<li><h3>A list too long for one sitting</h3><p>Write the tasks down, start the run, and do something else.</p></li></ul>
+<div class="slab"><h3>When not to use it</h3><p>For one quick edit, ask Claude Code directly. If you do not know yet how to test the result, work that out in a normal session first.</p></div></div></section>
+
+<section id="code"><div class="w"><h2>What happens to your code</h2><p class="lead">Your main branch stays as it is. All work goes to a separate branch, and you decide what to merge.</p>
+<svg class="tree" viewBox="0 0 420 168" role="img" aria-label="The chain adds commits to its own branch. The main branch does not change until you merge."><path d="M10 124H410" stroke="#d3d6db" stroke-width="5"/><path class="grow" pathLength="100" d="M60 124C90 124 84 52 116 52H300" fill="none" stroke="#8fc3cb" stroke-width="5"/><path d="M306 52C342 52 334 112 360 118" fill="none" stroke="#adb3bb" stroke-width="2.5" stroke-dasharray="5 6"/><circle class="dot" style="animation-name:dot0" cx="140" cy="52" r="10" fill="#0a0b0c" stroke="#8fc3cb" stroke-width="5"/><circle class="dot" style="animation-name:dot1" cx="190" cy="52" r="10" fill="#0a0b0c" stroke="#8fc3cb" stroke-width="5"/><circle class="dot" style="animation-name:dot2" cx="240" cy="52" r="10" fill="#0a0b0c" stroke="#8fc3cb" stroke-width="5"/><circle class="dot" style="animation-name:dot3" cx="290" cy="52" r="10" fill="#0a0b0c" stroke="#8fc3cb" stroke-width="5"/><circle cx="60" cy="124" r="9" fill="#d3d6db"/><g font-size="15" fill="#eceef0"><text x="116" y="26">chain/night</text><text x="10" y="156">main</text><text x="410" y="44" text-anchor="end">you merge</text></g></svg><ul class="two">
+<li><h3>You can keep working</h3><p>The run uses a Git worktree, which is a second copy of your project in another folder.</p></li>
+<li><h3>It uses your Claude plan</h3><p>API keys are not passed on. If paid extra usage starts, the session is ended.</p></li>
+<li><h3>Changed files are checked</h3><p>If a task changes a file you did not allow, it fails the check and is not committed to your branch.</p></li>
+<li><h3>Pushing is a setting</h3><p><code>push: origin</code> saves the run's branches to your remote after each task. <code>push: false</code> keeps them on your computer. Check this line in <code>chain.yaml</code> before you start.</p></li></ul>
+<div class="slab" style="background:var(--silver);color:var(--k)"><h3>Permission prompts are off during a run</h3><p style="color:#2c3035">Nobody is there to answer them. The file check looks at your project after each task. It does not stop Claude Code from reaching other files or running commands on your computer. This is not a sandbox, so use it only with code and tasks you trust.</p></div></div></section>
+
+<section id="start" class="light"><div class="w"><h2>Install and run your first task</h2><p class="lead">You need Node.js 22.13 or newer, Git and Claude Code. It runs on Windows, macOS and Linux. It is not on npm yet, so you install it from the source.</p>
+<ol class="steps go"><li><h3>Install</h3><p>This gives you the <code>handoff-chains</code> command.</p><div class="term"><pre id="cmd">git clone https://github.com/rhishi99/handoff-chains
+cd handoff-chains
+npm ci --ignore-scripts
+npm link</pre><button id="copy">Copy commands</button></div></li>
+<li><h3>Write a task</h3><p>Do this in your own project. Rename the example file to <code>01-example.md</code> and put your task in it. Then check it.</p><div class="term"><pre>handoff-chains init chains/night
+handoff-chains check chains/night</pre></div></li>
+<li><h3>Run it</h3><p><code>--allow-agent</code> means you accept that permission prompts are off.</p><div class="term"><pre>handoff-chains run chains/night \
+  --allow-agent
+handoff-chains status chains/night</pre></div></li></ol>
+<p class="also">You can use Google's Antigravity CLI (<code>agy</code>) in place of Claude Code. Set <code>provider: agy</code> and a model in <code>chain.yaml</code>.</p></div></section>
+<footer><div class="w foot"><a class="logo" href="#"><svg aria-hidden="true"><use href="#steps"/></svg>handoff chains</a><span>Free, MIT licensed</span><a href="https://github.com/rhishi99/handoff-chains">Source on GitHub</a><a href="https://github.com/rhishi99/handoff">Handoff: notes between AI sessions</a><button class="pause">Pause motion</button></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)],still=matchMedia('(prefers-reduced-motion:reduce)').matches,root=document.documentElement;
+let paused=still,redraw=()=>{};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='Copied'}catch{$('copy').textContent='Select the text to copy'}};
+const setPause=()=>{all('.pause').forEach(b=>b.textContent=paused?'Play motion':'Pause motion');root.classList.toggle('stopped',paused);redraw()};
+all('.pause').forEach(b=>b.onclick=()=>{paused=!paused;setPause()});
+
+// Example night. Minutes after 23:00.
+const E=460,N=[['Delivery fee',[['work',0,38],['check',38,56]],56,'landed'],['Search filters',[['work',56,110],['check',110,116],['repair',116,134],['check',134,148]],148,'landed'],['Login redirect',[['work',148,190],['check',190,204]],204,'landed'],['Email templates',[['work',204,222],['wait',222,300],['work',300,350],['check',350,364]],364,'landed'],['Export to CSV',[['work',364,400],['check',400,406],['repair',406,424],['check',424,430]],430,'parked']];
+const T=[[0,'The run starts. A new Claude Code session takes the delivery fee task.'],[38,'Handoff Chains runs your tests. Then a second session reviews the change.'],[56,'Delivery fee is committed to the branch. A new session starts on search filters.'],[110,'A search test fails.'],[116,'The task gets one repair attempt.'],[134,'Tests and review pass this time.'],[148,'Search filters are committed. Next: the login redirect.'],[190,'Login is tested and reviewed.'],[204,'Three tasks done. Email templates start.'],[222,'Your usage limit is reached. The run waits until it resets.'],[300,'The limit has reset. Work on the email templates carries on.'],[350,'Email templates are tested and reviewed.'],[364,'Four tasks done. The CSV export starts.'],[400,'The export tests fail, and the repair does not fix them.'],[430,'The export is set aside. Its work is saved on its own branch.'],[452,'Finished. Four tasks are on the branch for you to review. One is set aside and needs you.']];
+$('rows').innerHTML=N.map(([n,s],i)=>`<div class="row" id="r${i}"><b>${n}</b><div class="track">${s.map(([k,a,b])=>`<span class="${k}" data-a="${a}" data-b="${b}" style="left:${a/E*100}%"></span>`).join('')}</div><em></em></div>`).join('');
+let now=E,run=false;
+const hm=m=>{const t=(23*60+m)%1440;return String(t/60|0).padStart(2,'0')+':'+String(t%60|0).padStart(2,'0')};
+const show=()=>{$('time').value=now;$('clock').textContent=hm(now);$('time').setAttribute('aria-valuetext',hm(now));
+ all('.track span').forEach(s=>{s.style.width=Math.max(0,Math.min(now,+s.dataset.b)-s.dataset.a)/E*100+'%';s.style.visibility=now>+s.dataset.a?'':'hidden'});
+ N.forEach(([,s,end,r],i)=>{const cur=s.find(x=>now>=x[1]&&now<x[2]),el=$('r'+i),st=now>=end?r:'';el.className='row '+st;el.lastChild.textContent=st?(r==='landed'?'On the branch':'Set aside for you'):cur?{work:'Working',check:'Being checked',repair:'Repairing',wait:'Waiting for limit'}[cur[0]]:'In the queue'});
+ const t=T.filter(x=>x[0]<=now).pop()[1];if($('say').textContent!==t)$('say').textContent=t};
+const go=v=>{run=v;$('play').textContent=v?'Pause':now>=E?'Play again':'Play the night';if(v){if(now>=E)now=0;let l=performance.now();const f=n=>{if(!run)return;now=Math.min(E,now+Math.max(0,n-l)/1000*22);l=n;show();now>=E?go(false):requestAnimationFrame(f)};requestAnimationFrame(f)}};
+$('play').onclick=()=>go(!run);$('time').oninput=e=>{go(false);now=+e.target.value;show()};show();
+if(!still){const seen=new IntersectionObserver(e=>{if(e[0].isIntersecting){seen.disconnect();if(now>=E)go(true)}},{threshold:.6});seen.observe($('rows'))}
+
+// Liquid silver. Two canvases share one clock and one pointer:
+// #sea   the page background: a wave simulation the pointer stirs, lit as black or silver metal per section
+// #chain the hero mark: three solid links, ray-marched so liquid can merge with them
+const QUAD='void main(){gl_Position=vec4(position.xy,0.,1.);}';
+const SIM=`precision highp float;uniform sampler2D last;uniform vec2 px,a,b;uniform float shift,push,asp;
+void main(){vec2 u=gl_FragCoord.xy*px;u.y-=shift;vec2 c=texture2D(last,u).rg;
+ float s=texture2D(last,u+vec2(px.x,0.)).r+texture2D(last,u-vec2(px.x,0.)).r+texture2D(last,u+vec2(0.,px.y)).r+texture2D(last,u-vec2(0.,px.y)).r;
+ float h=mix(s*.5-c.g,s*.25-c.g*.5+c.r*.5,.06)*.982;vec2 k=vec2(asp,1.),p=u*k,q=a*k,r=b*k-q;float l=clamp(dot(p-q,r)/max(dot(r,r),1e-6),0.,1.);vec2 d=p-q-r*l;
+ h-=push*exp(-dot(d,d)*1400.);float ok=step(0.,u.y)*step(u.y,1.);gl_FragColor=vec4(clamp(h,-1.,1.)*ok,c.r*ok,0.,1.);}`;
+const SEA=`precision highp float;uniform sampler2D wave;uniform vec2 size,ptr,px;uniform float t,top,scale,amp,near,edge[8];
+float fold(vec2 q){for(int i=0;i<3;i++){q+=.62*sin(q.yx*1.35+vec2(t*.13,-t*.1)+float(i)*1.7);}return sin(q.x*1.1+q.y*.8);}
+float env(vec3 r){return smoothstep(.05,.7,r.y+.2*r.x)*.75+smoothstep(.2,.0,abs(r.x-.45))*.4+smoothstep(-.4,-.95,r.y)*.25;}
+void main(){vec2 f=gl_FragCoord.xy/scale,uv=f/size,p=vec2(f.x,top+size.y-f.y);
+ float h=texture2D(wave,uv).r;vec2 g=vec2(texture2D(wave,uv+vec2(px.x,0.)).r-texture2D(wave,uv-vec2(px.x,0.)).r,texture2D(wave,uv+vec2(0.,px.y)).r-texture2D(wave,uv-vec2(0.,px.y)).r);
+ vec2 q=p/420.;float e=.012,f0=fold(q);vec2 n2=vec2(fold(q+vec2(e,0.))-f0,-(fold(q+vec2(0.,e))-f0))/e*.32;
+ vec2 dp=p-ptr;float pull=exp(-dot(dp,dp)/26000.)*near;
+ float m=0.,best=1e4;
+ for(int i=0;i<8;i++){if(edge[i]<0.)continue;float k=float(i)*2.1;
+  float y=edge[i]+amp*(sin(p.x*.0052+t*.42+k)+.55*sin(p.x*.0125-t*.6+k*1.7)+.25*sin(p.x*.027+t*.9))+h*amp*2.2;
+  y+=clamp(ptr.y-edge[i],-60.,60.)*.55*exp(-dp.x*dp.x/15000.)*exp(-pow((ptr.y-edge[i])/130.,2.))*near;
+  float d=p.y-y;if(d>0.)m=1.-m;if(abs(d)<abs(best))best=d;}
+ float w=amp*.62,lip=exp(-abs(best)/w);
+ vec3 n=normalize(vec3(n2*.8-g*5.+vec2(0.,-sign(best)*lip*1.5),1.));vec3 r=reflect(vec3(0.,0.,-1.),n);
+ float l=env(r);vec3 mixc=.5+.5*cos(6.2832*(p.x*.0006+p.y*.0004+n.x*.6+vec3(0.,.36,.68)));mixc=mix(vec3(1.),mixc,.1);
+ float rip=min(length(g)*3.,1.);
+ vec3 dark=vec3(.038,.042,.046)+mixc*min(l*.085+rip*.1,.13)+mixc*l*lip*lip*.75;
+ vec3 lite=vec3(.80,.812,.832)+(l-.4)*.13+rip*.05;lite-=vec3(.55)*lip*lip*(1.-l);lite=mix(lite,max(lite,vec3(.765,.775,.79)),1.-smoothstep(.05,.3,lip));
+ float cut=clamp(abs(best)*scale,0.,1.);m=mix(.5,m,cut);
+ gl_FragColor=vec4(mix(dark,min(lite,vec3(.93)),m),1.);}`;
+const CHAIN=`precision highp float;uniform vec2 mid;uniform float unit,t,hot;uniform vec3 tint;uniform vec3 off[3],drop[4],turn;uniform vec2 ptr;uniform float sway[3];
+vec3 D;
+float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float link(vec3 p,float a){float c=cos(a),s=sin(a);vec2 u=vec2(p.x+p.y,p.y-p.x)*.70711;vec2 v=vec2(u.y*c+p.z*s,p.z*c-u.y*s);
+ vec2 x=vec2(u.x-v.x,u.x+v.x)*.70711;vec2 q=abs(x)-7.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-4.2;return length(vec2(d,v.y))-2.55;}
+float map(vec3 w){
+ float cy=cos(turn.x),sy=sin(turn.x),cx=cos(turn.y),sx=sin(turn.y);
+ vec3 p=vec3(w.x*cy-w.z*sy,w.y,w.x*sy+w.z*cy);p=vec3(p.x,p.y*cx-p.z*sx,p.y*sx+p.z*cx);
+ D=vec3(link(p-vec3(-14.5,-14.5,0.)-off[0],.6+sway[0]),link(p-off[1],-.6+sway[1]),link(p-vec3(14.5,14.5,0.)-off[2],.6+sway[2]));
+ vec2 e=w.xy-ptr;float r2=dot(e,e),n=hot*exp(-r2/70.);
+ float k=.05+4.5*n,d=smin(smin(D.x,D.y,k),D.z,k);
+ for(int i=0;i<4;i++)d=smin(d,length(w-vec3(drop[i].xy,1.5))-drop[i].z,5.);
+ d+=.13*sin(w.x*.27+t*1.1)*sin(w.y*.3-t*.9);
+ float r=sqrt(r2);d+=.34*hot*sin(r*.8-t*6.)*exp(-r*.15);
+ return d;}
+float env(vec3 r){float y=r.y+.12*sin(r.x*4.+t*.5);
+ float e=.1+.22*smoothstep(-.6,.5,y)+1.05*smoothstep(.12,.5,y)*(1.-.88*smoothstep(.1,.03,abs(y-.66)));
+ e+=.95*smoothstep(.16,.05,abs(r.x+.6-.25*r.y))*smoothstep(-.7,-.1,r.y);
+ e+=.4*smoothstep(-.35,-.85,r.y)*smoothstep(.9,.2,abs(r.x));return e;}
+void main(){vec2 s=(gl_FragCoord.xy-mid)/unit;vec3 ro=vec3(0.,0.,130.),rd=normalize(vec3(s,-130.));float z=110.,near=1e3,nz=0.;
+ for(int i=0;i<64;i++){float d=map(ro+rd*z);if(d<near){near=d;nz=z;}if(d<.02||z>152.)break;z+=d*.86;}
+ float a=1.-clamp(near*unit-.15,0.,1.);if(a<=0.){gl_FragColor=vec4(0.);return;}
+ vec3 p=ro+rd*nz;map(p);vec3 w=exp(-max(D-min(D.x,min(D.y,D.z)),0.)*1.1);float solid=smoothstep(3.5,.5,min(D.x,min(D.y,D.z)));w/=w.x+w.y+w.z;w=mix(vec3(1.,0.,0.),w,solid);
+ vec2 e=vec2(.1,-.1);vec3 n=normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));
+ float ao=clamp(map(p+n*2.4)/2.4,0.,1.);ao=mix(.3,1.,ao);
+ vec3 r=reflect(rd,n);float l=env(r),fr=pow(1.-max(-dot(n,rd),0.),3.);
+ vec3 film=mix(tint,tint.zxy,.5+.5*sin(n.x*1.6-n.y*1.3+t*.3))*1.12;
+ vec3 silver=vec3(.93,.95,.98)*l+fr*.18,mixed=film*(l*.95+.12)+tint.yzx*fr*.3,black=vec3(.5,.54,.6)*(l*l*.42+.035)+fr*.42;
+ vec3 c=(silver*w.x+mixed*w.y+black*w.z)*ao;c=c/(1.+max(c-.75,0.)*.7);
+ gl_FragColor=vec4(pow(max(c,0.),vec3(.88))*a,a);}`;
+const metal=()=>{
+ const V2=(x=0,y=0)=>new THREE.Vector2(x,y),cam=new THREE.Camera(),geo=new THREE.PlaneGeometry(2,2);
+ const pass=(fs,u)=>{const uniforms={};for(const k in u)uniforms[k]={value:u[k]};const s=new THREE.Scene(),m=new THREE.Mesh(geo,new THREE.ShaderMaterial({vertexShader:QUAD,fragmentShader:fs,uniforms,depthTest:false,transparent:true,blending:THREE.NoBlending}));m.frustumCulled=false;s.add(m);return{s,u:uniforms}};
+ const make=(c,alpha)=>{const r=new THREE.WebGLRenderer({canvas:c,alpha,antialias:false,powerPreference:'high-performance'});r.outputColorSpace=THREE.LinearSRGBColorSpace;r.setPixelRatio(1);r.debug.onShaderError=(g,p,v,f)=>{throw new Error(g.getShaderInfoLog(f))};return r};
+ const sea=$('sea'),chain=$('chain'),RS=make(sea,false),RC=make(chain,true),PAD=160;
+ const rt=()=>new THREE.WebGLRenderTarget(8,8,{type:THREE.HalfFloatType,depthBuffer:false});let A=rt(),B=rt();
+ const S=pass(SIM,{last:null,px:V2(),a:V2(),b:V2(),shift:0,push:0,asp:1});
+ const G=pass(SEA,{wave:null,size:V2(),ptr:V2(-999,-999),px:V2(),t:9,top:0,scale:1,amp:20,near:0,edge:Array(8).fill(-1)});
+ const C=pass(CHAIN,{mid:V2(),tint:new THREE.Vector3(.56,.76,.8),unit:10,t:9,hot:0,off:[0,1,2].map(()=>new THREE.Vector3()),drop:[2.6,1.9,1.4,1].map(r=>new THREE.Vector3(0,0,r)),turn:new THREE.Vector3(),ptr:V2(),sway:[0,0,0]});
+ let W=0,H=0,docH=0,q=1,top=0,old=null,seen=true,slim=false;
+ const P={x:-999,y:-999,lx:0,ly:0,on:0,at:-1e9,v:0},dv=C.u.drop.value.map(()=>[0,0]),ov=C.u.off.value.map(()=>[0,0]);
+ const fit=()=>{W=root.clientWidth;const vh=innerHeight;docH=document.body.offsetHeight;H=Math.min(vh+2*PAD,docH);slim=W<900;
+  const s=Math.min(devicePixelRatio,1.25)*q;sea.style.height=H+'px';RS.setSize(Math.round(W*s),Math.round(H*s),false);G.u.scale.value=s;G.u.size.value.set(W,H);G.u.amp.value=slim?11:19;
+  const w=Math.ceil(W/6),h=Math.ceil(H/6);A.setSize(w,h);B.setSize(w,h);S.u.px.value.set(1/w,1/h);G.u.px.value.set(1/w,1/h);S.u.asp.value=W/H;
+  const y0=document.body.getBoundingClientRect().top,E=[];let was=false;for(const el of document.querySelectorAll('header,section,footer')){const l=el.classList.contains('light');if(l!==was)E.push(el.getBoundingClientRect().top-y0);was=l}
+  G.u.edge.value=[...E,...Array(8).fill(-1)].slice(0,8);
+  const cw=chain.clientWidth,ch=chain.clientHeight,cs=Math.min(devicePixelRatio,1.5)*q;RC.setSize(Math.round(cw*cs),Math.round(ch*cs),false);C.u.unit.value=Math.min((cw-(slim?36:140))/58,(ch-(slim?30:110))/58)*cs;C.u.mid.value.set(cw*cs/2,ch*cs/2);old=null;draw(0)};
+ const target=n=>{const r=chain.getBoundingClientRect(),k=C.u.unit.value/(RC.domElement.width/r.width);
+  let x=(P.x-r.left-r.width/2)/k,y=-(P.y-r.top-r.height/2)/k;const live=P.on&&n-P.at<3500&&Math.abs(x)<48&&Math.abs(y)<44;
+  if(!live){const a=C.u.t.value*.55;x=24*Math.sin(a)+5*Math.sin(a*2.3);y=24*Math.sin(a+.55)-6*Math.cos(a*1.7)}
+  return[Math.max(-33,Math.min(33,x)),Math.max(-31,Math.min(31,y)),live]};
+ const step=(dt,n)=>{const T=C.u.t.value+=dt;G.u.t.value=T;const[x,y,live]=target(n);const mx=getComputedStyle(root).getPropertyValue('--mix').match(/[\d.]+/g);if(mx&&mx.length>=3)C.u.tint.value.set(mx[0]/255,mx[1]/255,mx[2]/255);C.u.ptr.value.lerp(V2(x,y),1-Math.exp(-dt*9));C.u.hot.value+=((live?1:.45)-C.u.hot.value)*Math.min(1,dt*4);
+  C.u.drop.value.forEach((d,i)=>{const g=T*(1.1+i*.35)+i*2.1,ro=i?3.4+i*1.3:0,k=[95,52,34,22][i],c=[13,9,6.5,5][i],v=dv[i];v[0]+=((x+ro*Math.cos(g)-d.x)*k-v[0]*c)*dt;v[1]+=((y+ro*Math.sin(g)-d.y)*k-v[1]*c)*dt;d.x+=v[0]*dt;d.y+=v[1]*dt});
+  C.u.off.value.forEach((o,i)=>{const dx=x-(i-1)*14.5,dy=y-(i-1)*14.5,f=(live?1.5:.8)*Math.exp(-(dx*dx+dy*dy)/420),l=Math.hypot(dx,dy)+.01,v=ov[i],tx=dx/l*f+.5*Math.sin(T*.8-i),ty=dy/l*f+.6*Math.cos(T*.7-i*.9);v[0]+=((tx-o.x)*60-v[0]*5)*dt;v[1]+=((ty-o.y)*60-v[1]*5)*dt;o.x+=v[0]*dt;o.y+=v[1]*dt;C.u.sway.value[i]=.11*Math.sin(T*1.05-i*.8)});
+  const tu=C.u.turn.value,e=Math.min(1,dt*3);tu.x+=((live?x*.009:0)+.16*Math.sin(T*.5)-tu.x)*e;tu.y+=((live?-y*.007:0)+.1*Math.sin(T*.63+1)-tu.y)*e;
+  G.u.near.value+=((P.on?1:0)-G.u.near.value)*Math.min(1,dt*5)};
+ let acc=0;
+ function draw(dt){const y=scrollY;top=Math.max(0,Math.min(y-PAD,docH-H));sea.style.top=top+'px';G.u.top.value=top;
+  G.u.ptr.value.set(P.x,P.y+y);const u=[P.x/W,1-(P.y+y-top)/H];
+  let shift=old===null?0:(top-old)/H;if(Math.abs(shift)>.25)shift=2;old=top;acc=dt?Math.min(acc+dt,.034):0;let first=true;
+  while(acc>=1/60||(first&&shift)){S.u.last.value=A.texture;S.u.shift.value=shift;S.u.a.value.set(first?P.lx:u[0],first?P.ly:u[1]);S.u.b.value.set(...u);S.u.push.value=first&&P.v?Math.min(P.v/60,1)*.3:0;RS.setRenderTarget(B);RS.render(S.s,cam);[A,B]=[B,A];shift=0;first=false;P.v=0;acc-=1/60;if(!dt)break}
+  if(!first||!dt){P.lx=u[0];P.ly=u[1]}
+  G.u.wave.value=A.texture;RS.setRenderTarget(null);RS.render(G.s,cam);if(seen)RC.render(C.s,cam)}
+ let last=0,raf=0,slow=0,count=0;
+ const frame=n=>{raf=0;if(paused||document.hidden)return;const gap=last?n-last:16;last=n;const dt=Math.min(gap/1000,.033);step(dt,n);draw(dt);
+  if(gap<250){slow+=gap;if(++count===40){if(slow/40>24&&q>.5){q=Math.max(.5,q*.8);fit()}slow=count=0}}raf=requestAnimationFrame(frame)};
+ redraw=()=>{last=0;if(paused)draw(0);else if(!raf)raf=requestAnimationFrame(frame)};
+ for(let i=0;i<150;i++)step(1/60,0);
+ addEventListener('pointermove',e=>{if(!P.on){P.lx=e.clientX/W;P.ly=1-(e.clientY+scrollY-top)/H}else P.v+=Math.hypot(e.clientX-P.x,e.clientY-P.y);P.x=e.clientX;P.y=e.clientY;P.on=1;P.at=performance.now()},{passive:true});
+ root.addEventListener('pointerleave',()=>P.on=0);addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')P.on=0});addEventListener('pointercancel',()=>P.on=0);
+ addEventListener('scroll',()=>{if(paused)draw(0)},{passive:true});document.addEventListener('visibilitychange',()=>redraw());
+ for(const c of[sea,chain])c.addEventListener('webglcontextlost',()=>{root.classList.remove('live');paused=true});
+ const eye=new IntersectionObserver(e=>seen=e[e.length-1].isIntersecting);eye.observe(chain);
+ root.classList.add('live');fit();const size=new ResizeObserver(fit);size.observe(document.body);addEventListener('resize',fit);
+};
+try{metal()}catch(e){console.error('metal',e);root.classList.remove('live');all('.pause').forEach(b=>b.hidden=true)}
+setPause();
+}</script></body></html>

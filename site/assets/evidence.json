@@ -1,0 +1,55 @@
+{
+  "kind": "sanitized development verification summary",
+  "version": "0.1.0",
+  "core": {
+    "commit": "0ac2ac9a17ea56dbd93f241e1e6f469548b795ef",
+    "fresh_npm_tarball_install": true,
+    "workflow": {
+      "status_before_approval": "waiting-approval",
+      "status_after_approval_and_resume": "complete",
+      "steps_completed": ["plan", "backend", "docs", "join", "owner", "release"],
+      "original_checkout_unchanged": true
+    },
+    "failure_fixture": {
+      "status": "parked",
+      "failing_step_parked": true,
+      "dependent_blocked": true,
+      "independent_completed": true
+    },
+    "scope_fixture": {
+      "status": "parked",
+      "out_of_scope_change_rejected": true,
+      "integration_head_unchanged": true,
+      "dependent_blocked": true
+    }
+  },
+  "migration": {
+    "source_repository": "https://github.com/rhishi99/handoff",
+    "source_commit": "24e586141ef0e5cbb3a6d13aaefd7f7307f2eea4",
+    "release_briefs": 7,
+    "enabled_legacy_queue_tasks": 19,
+    "importer_tests_passed": 4,
+    "definitions_loaded": true,
+    "imported_tasks_executed": false
+  },
+  "local_ai": {
+    "model": "Qwen2.5-Coder-1.5B-Instruct-GGUF Q4_K_M",
+    "runtime": "llama.cpp",
+    "adapter": "generic command",
+    "signup_or_api_key_required": false,
+    "fixture": "synthetic addition function",
+    "red_test_exit": 1,
+    "before": "return a - b",
+    "after": "return a + b",
+    "implement": {"status": "complete", "test_assertions_passed": 3},
+    "verify": {"status": "complete", "test_assertions_passed": 3},
+    "original_checkout_unchanged": true
+  },
+  "opencode": {
+    "version": "1.19.6",
+    "anonymous_free_model_catalog_entries_observed": 12,
+    "hosted_result": "free usage limit reached; no fixture update",
+    "local_result": "tool-like response; no actual edit; test failed"
+  },
+  "boundaries": "Synthetic fixtures and a read-only migration validation do not guarantee arbitrary agent quality, OS-level isolation, cross-platform stability, provider availability or cost. The separate concept film is illustrative, not a recording of these runs."
+}
