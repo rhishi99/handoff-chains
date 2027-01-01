@@ -1,6 +1,6 @@
 # Handoff Chains
 
-**You plan the work. Claude Code builds it, task by task.**
+**Chained execution of your tasks in AI agents.**
 
 Sort your backlog yourself or with Opus, and write one short file per task. Each task goes to the model you chose for that
 kind of work: Sonnet for code and UI, Haiku for small jobs, test runs and long files. Tasks run one after another, or as several

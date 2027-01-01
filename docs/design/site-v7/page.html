@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Handoff Chains</title>
-<meta name="claude:search" content="Design mock of the Handoff Chains website, version 7. Handoff Chains runs a folder of coding tasks through Claude Code one by one and commits what passes your tests and a review to a separate branch.">
+<meta name="claude:search" content="Design mock of the Handoff Chains website, version 7. Handoff Chains runs a folder of coding tasks through AI agents such as Claude Code, one after another, and commits what passes your tests to a separate branch.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Host+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 @property --mix{syntax:'<color>';inherits:true;initial-value:#8fc3cb}
@@ -84,18 +84,19 @@ thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:16p
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">/*SYMBOLS*/</svg>
 <canvas id="sea" aria-hidden="true"></canvas>
 <header class="hero"><div class="w"><nav aria-label="Main"><a class="logo" href="#"><svg aria-hidden="true"><use href="#steps"/></svg>handoff chains</a><a href="#how">How it works</a><a href="#night">Example night</a><a href="#when">When to use it</a><a href="#code">Your code</a><a href="#start">Install</a></nav></div>
-<div class="w top"><div><h1>Queue up coding tasks. Claude&nbsp;Code does them one&nbsp;by&nbsp;one.</h1>
-<p class="lead">Put one text file per task in a folder and run one command. Each change that passes your tests and a review becomes a commit on a separate branch.</p>
+<div class="w top"><div><h1>Chained execution of your tasks in AI&nbsp;agents</h1>
+<p class="lead">Write one short file per coding task and run one command. Each task gets a new Claude Code session, one after another. Work that passes your tests is committed to a separate branch. Work that fails is set aside for you.</p>
 <div class="peek" role="img" aria-label="Example: one command runs a folder of three tasks. Two are committed, one of them after a repair. The third is set aside because its test still fails."><p>handoff-chains run chains/night --allow-agent</p><dl><dt>01-cart-fee.md</dt><dd class="ok">Committed</dd><dt>02-search-filters.md</dt><dd class="ok">Repaired, committed</dd><dt>03-login-redirect.md</dt><dd class="no">Test failed, set aside</dd></dl></div>
 <div class="act"><a class="btn" href="#task">See an example</a><a class="btn quiet" href="#start">Install from source</a></div></div><div class="spot"><canvas id="chain" aria-hidden="true"></canvas></div><button class="pause">Pause motion</button></div></header>
 
-<section id="how"><div class="w"><h2>How it works</h2><p class="lead">You start it once. Each task gets a new Claude Code session, then your tests, then a review. You do not have to watch.</p>
+<section id="how"><div class="w"><h2>How it works</h2><p class="lead">You start it once. Each task gets a new Claude Code session, then your tests, then a review if you ask for one. You do not have to watch.</p>
 <figure class="flow">/*WIDE*//*TALL*/</figure></div></section>
 
 <section id="task" class="light"><div class="w"><h2>One task, from text file to commit</h2><p class="lead">Example: shoppers want to filter search results by a maximum price.</p><ol class="stair">
-<li><div><h3>You write the task</h3><p>Say what you want, which files may change, which test must pass, and what the commit message is.</p></div><pre><b>02-search-filters.md</b><i>Commit:</i> feat(search): filter by price
+<li><div><h3>You write the task</h3><p>Say what you want, which files may change, which test must pass, and what the commit message is. Add <code>Review: yes</code> where a mistake would be costly.</p></div><pre><b>02-search-filters.md</b><i>Commit:</i> feat(search): filter by price
 <i>Allowed:</i> ^(src/search|test/search)
 <i>Tests:</i> test/search/filter.test.js
+<i>Review:</i> yes
 
 Let shoppers set a maximum price.
 Include items at exactly that price.</pre></li>
@@ -107,12 +108,12 @@ Include items at exactly that price.</pre></li>
 <s>+   items.filter(i => i.price &lt;= max)</s>
 
 <s>Passed</s></pre></li>
-<li><div><h3>A second session reviews it</h3><p>If the review passes, the change is committed to the branch and the next task starts. When all tasks are done, you read the report and merge what you want.</p></div><pre><b>Branch chain/night</b><s>feat(search): filter by price</s>
+<li><div><h3>A second session reviews it</h3><p>This task asked for a review. If it passes, the change is committed to the branch and the next task starts. When all tasks are done, you read the report and merge what you want.</p></div><pre><b>Branch chain/night</b><s>feat(search): filter by price</s>
 fix(cart): add delivery fee
 
 <i>Next:</i> 03-login-redirect.md</pre></li></ol></div></section>
 
-<section id="night"><div class="w"><h2>Example: five tasks in one night</h2><p class="lead">You can also run it while you are in a meeting. Drag the slider to see what happens when a test fails or your usage limit is reached. The tasks and times are made up.</p>
+<section id="night"><div class="w"><h2>Example: five tasks in one night</h2><p class="lead">You can also run it while you are in a meeting. Drag the slider to see what happens when a test fails or your usage limit is reached. The tasks and times are made up, and every task here asks for a review.</p>
 <div class="night" id="rows"></div>
 <div class="key"><span style="--b:var(--silver)">Working</span><span style="--b:linear-gradient(100deg,#8fc3cb,#b3a2d4 50%,#d6a3b2)">Tests and review</span><span style="--b:repeating-linear-gradient(115deg,#8b9199 0 3px,#2c3035 3px 7px)">Repair</span></div>
 <div class="play"><button id="play">Play the night</button><input id="time" type="range" min="0" max="460" value="460" aria-label="Time of night"><output id="clock" for="time">06:40</output></div>

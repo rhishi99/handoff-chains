@@ -4,7 +4,7 @@
 const F=['01-cart-fee.md','02-search.md','03-export.md','04-login.md'];
 const r=n=>Math.round(n*100)/100;
 // Steps of the story: [task, place, seconds to travel, seconds to stay, caption]
-const SAY=['Each task is a short text file in one folder.','A new Claude Code session gets this one task.','Your own tests check the result.','A second session reviews the change.','It passed, so it is committed. Next task.','This one fails your tests. It gets one repair.','Still failing. It is set aside for you.','Done. Review one branch. One task needs you.'];
+const SAY=['Each task is a short text file in one folder.','A new Claude Code session gets this one task.','Your own tests check the result.','If you ask for it, a second session reviews.','It passed, so it is committed. Next task.','This one fails your tests. It gets one repair.','Still failing. It is set aside for you.','Done. Review one branch. One task needs you.'];
 const S=[];const add=(...a)=>S.push(a);
 add(0,'run',.6,1.3,1);add(0,'test',.5,1.2,2);add(0,'rev',.5,1.2,3);add(0,'land',.6,.9,4);
 add(1,'run',.5,.6,1);add(1,'test',.4,.5,2);add(1,'rev',.4,.5,3);add(1,'land',.5,.4,4);
@@ -42,7 +42,7 @@ function build(id,L){
 ${css.join('\n')}
 @media(prefers-reduced-motion:reduce){.${id} *{animation:none!important}.${id}l{opacity:1!important}}`;
   const mark=(x,y)=>`<g class="${id}v" style="${anim('good')}"><circle cx="${x}" cy="${y}" r="13" fill="#b9d49a"/><path d="M${x-6} ${y}l4 5 8-9" fill="none" stroke="#0a0b0c" stroke-width="2.6"/></g><g class="${id}v" style="${anim('bad')}"><circle cx="${x}" cy="${y}" r="13" fill="#e6a3b4"/><path d="M${x-5} ${y-5}l10 10m0-10l-10 10" fill="none" stroke="#0a0b0c" stroke-width="2.6"/></g>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="${id}" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="Task files go one at a time through a new Claude Code session, your tests and a review. Passing work lands on one branch, failing work is set aside."><style>${style}</style><defs><marker id="${id}h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#9aa1a9"/></marker></defs>
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="${id}" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="Task files go one at a time through a new Claude Code session, your tests and, if you ask for it, a review. Passing work lands on one branch, failing work is set aside."><style>${style}</style><defs><marker id="${id}h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#9aa1a9"/></marker></defs>
 <rect width="${L.w}" height="${L.h}" rx="26" fill="#0a0b0c"/>${Object.entries(L.box).map(([k,b])=>box(k,b)).join('')}
 ${L.arrows.map(a=>arrow(...a)).join('')}${arrow(L.fix,id+'d')}<path class="${id}a ${id}v" style="stroke:#e6a3b4;stroke-width:3;${anim('fix')}" d="${L.fix}"/>${L.notes.map(([x,y,s,a='middle'])=>`<text class="${id}n ${id}p" x="${x}" y="${y}" text-anchor="${a}">${s}</text>`).join('')}
 ${F.map((f,i)=>`<g class="${id}c" style="${at(end(i),i)};${anim('m'+i)}"><rect x="-64" y="-17" width="128" height="34" rx="7"/>${i===2?`<rect class="${id}r" style="${anim('red')}" x="-64" y="-17" width="128" height="34" rx="7"/>`:''}<text y="4.5" text-anchor="middle">${f}</text></g>`).join('')}
@@ -55,7 +55,7 @@ const wide=()=>build('fw',{w:1160,h:432,fs:17,fn:14.5,say:25,sy:404,
   arrows:[['M200 128H250'],['M432 114H482'],['M664 128H714'],['M896 128H946'],['M574 200V256','fwd']],fix:'M482 172H438',notes:[[590,236,'still fails','start'],[460,222,'one repair']],mark:[646,74]});
 const H=(y,t,s)=>({x:44,y,w:304,h:72,t,s,tx:60,ty:y+31});
 const tall=()=>build('fn',{w:360,h:664,fs:16,fn:13,say:15.5,sy:642,
-  box:{in:{x:12,y:12,w:336,h:126,t:'Your task folder',tx:28,ty:38},run:H(168,'Claude Code','new session'),test:H(270,'Your tests','run by the tool'),rev:H(372,'Review','second session'),aside:{x:12,y:474,w:160,h:138,t:'Set aside for you',tx:92,ty:500,mid:1},land:{x:188,y:474,w:160,h:138,t:'One Git branch',tx:268,ty:500,mid:1}},
+  box:{in:{x:12,y:12,w:336,h:126,t:'Your task folder',tx:28,ty:38},run:H(168,'Claude Code','new session'),test:H(270,'Your tests','run by the tool'),rev:H(372,'Review','if you ask for it'),aside:{x:12,y:474,w:160,h:138,t:'Set aside for you',tx:92,ty:500,mid:1},land:{x:188,y:474,w:160,h:138,t:'One Git branch',tx:268,ty:500,mid:1}},
   place:(p,i)=>p==='in'?[i%2?262:98,66+(i>>1)*42]:p==='land'?[268,526+(i>2?2:i)*32,.86]:p==='aside'?[92,540]:[270,{run:204,test:306,rev:408}[p]],
   via:(a,b)=>b==='aside'?[[28,330,.25],[28,440,.25]]:null,
   arrows:[['M196 140V163'],['M180 242V265'],['M180 344V367'],['M268 446V469'],['M44 306H28V469','fnd']],fix:'M230 268V244',notes:[[242,261,'one repair','start']],mark:[336,276]});
