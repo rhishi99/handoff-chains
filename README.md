@@ -2,62 +2,153 @@
 
 **Chained execution of your tasks in AI agents.**
 
-Sort your backlog yourself or with Opus, and write one short file per task. Each task goes to the model you chose for that
-kind of work: Sonnet for code and UI, Haiku for small jobs, test runs and long files. Tasks run one after another, or as several
-chains side by side. Work that passes your checks becomes commits on a separate branch. What fails is set aside for you.
+Write one short file per coding task and run one command. Each task gets a new Claude Code session, one after another. Work that passes your tests is committed to a separate branch. Work that fails is set aside for you.
+
+Website: [rhishi99.github.io/handoff-chains](https://rhishi99.github.io/handoff-chains/) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Models and routes](#which-model-does-what) · [Comparison](#how-it-compares) · [Safety](#safety) · [Troubleshooting](#troubleshooting)
 
 ![Task files go one at a time through a new Claude Code session, your tests and a review. Passing work lands on one branch, failing work is set aside.](assets/how-it-works.svg)
 
-## Use it in three steps
+## Why a new session for each task
 
-1. **Create a folder and write one brief per task.**
+One Claude Code session has limited memory, and every task fills it up. In a long session that works through a whole list, early details get lost, old mistakes stay in view, and each step rereads a bigger context.
 
-   ```sh
-   handoff-chains init chains/night
-   ```
+Handoff Chains starts every task in a fresh session that sees only that task, the project's own files, and the rules. Nothing is left over from the task before, so the tenth task gets the same clean start as the first. If one session still grows past `handoffAt` (130,000 tokens by default), a fresh session continues the same task.
 
-   This creates `chain.yaml`, `_rules.md`, `_review.md`, and `01-example.md.txt`.
-   Add numbered `.md` files like `01-delivery-fee.md`:
+## Quick start
 
-   ```md
-   Commit: fix(cart): total includes the delivery fee
-   Allowed: ^(src/cart|test/cart)
-   Route: code
-   Tests: test/cart/total.test.js
+### 1. Check what you need
 
-   The cart total in src/cart/total.js leaves out the delivery fee. Add it, with tests.
-   ```
+- **Windows, macOS and Linux** are supported.
+- **Node.js 22.13 or newer** and **Git**.
+- **Claude Code, signed in** with your Claude plan (`claude` then `/login`). API keys are not passed to sessions unless you list them under `env` in `chain.yaml`. Google's Antigravity CLI (`agy`) can run tasks instead; see [Using agy](#using-agy-instead-of-claude-code).
 
-   Headers end at the first blank line. To use `Tests:`, uncomment `tests:` and the `Tests:` line in the generated `chain.yaml`.
-   Check every brief before you leave with `handoff-chains check chains/night`.
-
-2. **Run the chain.**
-
-   ```sh
-   handoff-chains run chains/night --allow-agent --until 08:00 --detach
-   ```
-
-   Watch progress with `handoff-chains status chains/night` or stop early with `handoff-chains stop chains/night`.
-   Run the same `run` command again to continue after a stop, restart or crash (remove `chains/night/STOP` first if you ran `stop`).
-
-3. **Review the branch.**
-
-   Passing commits land on `chain/night` (or the `branch` set in `chain.yaml`).
-   Failing work is saved on `parked/...` branches. Read `chains/night/logs/REPORT.md` for every result.
-
-## Install from this checkout
-
-This package is not published on npm. It needs Node.js 22.13+, Git, and Claude Code (or `agy`).
+### 2. Install
 
 ```sh
+npm install -g handoff-chains
+```
+
+To run it from the source instead:
+
+```sh
+git clone https://github.com/rhishi99/handoff-chains
+cd handoff-chains
 npm ci --ignore-scripts
 npm test
 npm link
 ```
 
-Without a global link, run `node <checkout>/bin/handoff-chains.js` from your repository. From this checkout, pass `<path>/chains/night` to `npm run start --` (`--repo <path>` is only for `check` and `run`).
+Without a global link, run `node <checkout>/bin/handoff-chains.js` from your repository.
 
-## What happens to each task
+### 3. Create a chain folder in your own Git repository
+
+Run this inside the Git repository you want to change, not inside the Handoff Chains checkout. `chains/night` must be inside that repository.
+
+```sh
+cd your-project
+handoff-chains init chains/night
+```
+
+This creates `chain.yaml`, `_rules.md`, `_review.md`, and `01-example.md.txt`.
+
+### 4. Write one brief per task, and turn on `Tests:`
+
+A **brief** is one Markdown file for one task. Its headers end at the first blank line. Add numbered `.md` files such as `01-delivery-fee.md`:
+
+```md
+Commit: fix(cart): total includes the delivery fee
+Allowed: ^(src/cart|test/cart)
+Route: code
+Tests: test/cart/total.test.js
+
+The cart total in src/cart/total.js leaves out the delivery fee. Add it, with tests.
+```
+
+- `Commit:` is the commit message for this task.
+- `Allowed:` is a regular expression for the files this task may change. A change outside it fails the check.
+- `Route:` picks the model and effort (see [Which model does what](#which-model-does-what)).
+- `Tests:` names the test files that must pass.
+
+The `Tests:` header only works after you map it to your test command. In the generated `chains/night/chain.yaml`, uncomment these two lines before you use `Tests:`:
+
+```yaml
+tests:
+  Tests: {run: [node, --test], cwd: ., match: '\.test\.js$'}
+```
+
+Change `run` if your project uses another test runner. If you leave `Tests:` out of the brief, you can skip this step.
+
+If your project needs installed dependencies, add a `setup` line to `chain.yaml`. It runs once in the new worktree, for example `setup: [[npm, ci]]`.
+
+### 5. Choose whether branches are pushed
+
+`init` sets `push: origin` in `chain.yaml` when your repository has an `origin` remote, and `push: false` when it does not. With `push: origin`, the runner pushes the chain's own branch and its `parked/...` branches to `origin` after every task. It never pushes your default branch and never force-pushes.
+
+To keep every branch on your computer, set this in `chains/night/chain.yaml` before you run:
+
+```yaml
+push: false
+```
+
+### 6. Check every brief
+
+```sh
+handoff-chains check chains/night
+```
+
+With the brief and `chain.yaml` above, the check prints:
+
+```text
+ok   01-delivery-fee  fix(cart): total includes the delivery fee
+```
+
+If you see `unknown header Tests`, the `tests:` lines in `chain.yaml` are still commented out (step 4).
+
+### 7. Run the chain in the foreground
+
+```sh
+handoff-chains run chains/night --allow-agent
+```
+
+`--allow-agent` confirms that you accept sessions running with Claude Code's permission prompts off. The command stays in your terminal until the chain finishes. See [Run options](#run-options) to stop by a time or run in the background.
+
+Watch progress with `handoff-chains status chains/night`, or stop early with `handoff-chains stop chains/night`. Run the same `run` command again to continue after a stop, restart or crash (remove `chains/night/STOP` first if you ran `stop`).
+
+### 8. Review and merge the branch
+
+Passing commits land on `chain/night` (or the `branch` set in `chain.yaml`). Failing work is saved on `parked/...` branches. Read `chains/night/logs/REPORT.md` for every result.
+
+```sh
+git log --oneline main..chain/night
+git diff main..chain/night
+git switch main
+git merge --no-ff chain/night
+```
+
+Nothing is merged for you. You decide what to merge.
+
+## Run options
+
+| Option | What it does |
+| --- | --- |
+| `--allow-agent` | Required. Confirms that sessions may run with permission prompts off. |
+| `--until 08:00` | Starts no new task after this time. Tasks that are left stay in the folder for the next run. |
+| `--detach` | Runs the chain in the background and returns to your terminal. |
+| `--worktree <path>` | Chooses the folder of the chain's worktree. |
+| `--repo <path>` | Names the repository when you run from another folder. |
+
+For an overnight run: `handoff-chains run chains/night --allow-agent --until 08:00 --detach`.
+
+## Words used here
+
+- **Brief**: one Markdown file that describes one task.
+- **Chain**: a folder of briefs, such as `chains/night`, with its `chain.yaml`.
+- **Route**: the model and effort for a task, chosen with `Route:` in the brief.
+- **Worktree**: a second copy of your repository in another folder, where the chain works without touching your checkout.
+- **Parked**: a task that still failed after its retries. Its work is saved on a `parked/...` branch for you.
+- **`Allowed:`**: a regular expression for the files a task may change.
+
+## How it works
 
 1. A fresh session does the work in the chain's own Git worktree and branch.
 2. The runner checks the change: something changed, only `Allowed` files were touched, a test was added or changed, no tests were deleted, and the tests named in the brief pass.
@@ -69,8 +160,10 @@ Without a global link, run `node <checkout>/bin/handoff-chains.js` from your rep
 
 ## Which model does what
 
+Claude Code offers several Claude models. Opus is the largest, Sonnet is the everyday coding model, and Haiku is the smallest and fastest. Handoff Chains uses them like this:
+
 | Work | Model | How to choose it |
-|---|---|---|
+| --- | --- | --- |
 | Decide and sort the backlog, write the briefs | You, or Opus in a normal session | The included skill tells Claude how |
 | Code | Sonnet | Default, or `Route: code` |
 | UI and UX | Sonnet, high effort | `Route: ui` |
@@ -79,6 +172,18 @@ Without a global link, run `node <checkout>/bin/handoff-chains.js` from your rep
 | Review | Sonnet | On by default; `Review: no` or `Route: light` skips it |
 
 Change any of these under `routes` and `helper` in `chain.yaml`. Nothing switches model by itself.
+
+## How it compares
+
+| Feature | Handoff Chains | One long Claude Code session |
+| --- | --- | --- |
+| Memory | A new session for each task | All tasks share one memory; early details get lost |
+| Tests | Run by the tool, not taken from what the AI says | Depends on the session |
+| Review | A second fresh session, on by default | None unless you ask |
+| Failed task | One repair, a second try at the end, work kept on its own branch | Stays in the same session |
+| Your branch | Work goes to a separate branch; you merge | Changes land where you work |
+
+The [website](https://rhishi99.github.io/handoff-chains/#when) compares Handoff Chains with four similar projects.
 
 ## Limits and saving
 
@@ -95,14 +200,14 @@ See [docs/chains.md](docs/chains.md) for all settings, handoff notes, and runnin
 ## When to use it and when not
 
 - **Use it** for a backlog of clear, bounded coding tasks that automated tests can verify, in a repository you trust.
-- **Skip it** for open-ended design work that needs back-and-forth, untrusted code or prompts, or tasks with no tests.
+- **Skip it** for open-ended design work that needs back-and-forth, untrusted code or prompts, or tasks with no tests. For one quick edit, ask Claude Code directly.
 
 Briefs in one chain run one at a time. To work on separate parts of a repository in parallel, use one folder per chain.
 
 ## Safety
 
 Sessions run with the agent's permission checks off (`--dangerously-skip-permissions`) so nobody has to answer prompts.
-That is why `--allow-agent` is required. This tool is not a sandbox: use it only on code and briefs you trust.
+That is why `--allow-agent` is required. This tool is not a sandbox: the file check looks at your project after each task, but it does not stop Claude Code from reaching other files or running commands on your computer. Use it only on code and briefs you trust.
 
 Each chain works in its own worktree, refuses `main` and `master`, does not pass API keys unless listed in `env`, and blocks `git push` and the GitHub login for processes it starts.
 Only the runner itself pushes, and only when `push` is set in `chain.yaml`. It never forces a push, and it refuses the remote's default branch and empty remotes.
@@ -111,6 +216,25 @@ Only the runner itself pushes, and only when `push` is set in `chain.yaml`. It n
 
 Set `provider: agy` and an explicit `model` (from `agy models`) in `chain.yaml` to run the Antigravity CLI instead of Claude Code.
 agy reports no token counts, keeps edit tools during review (the runner undoes changes), and retries quota errors every 10 minutes; see [docs/chains.md](docs/chains.md#limits-today).
+
+## Troubleshooting
+
+| Problem | What to do |
+| --- | --- |
+| `handoff-chains: command not found` | Run `npm install -g handoff-chains` again, or use the source install in step 2. Check `node --version` is 22.13 or newer. |
+| `unknown header Tests` | Uncomment `tests:` and the `Tests:` line in `chain.yaml` (step 4), or remove `Tests:` from the brief. |
+| `check` or `run` cannot find the repository | Run from inside your Git repository, or pass `--repo <path>`. `chains/night` must be inside that repository. |
+| Tests fail because modules are missing | The worktree is a fresh copy without `node_modules`. Add `setup: [[npm, ci]]` to `chain.yaml`. |
+| Claude Code is not signed in, or asks for an API key | Sign in with your Claude plan (`claude`, then `/login`). API keys are withheld by default. |
+| Branches appeared on `origin` | `init` sets `push: origin` when that remote exists. Set `push: false` to keep branches local. |
+| The chain stopped | Read `chains/night/logs/REPORT.md` and `handoff-chains status chains/night`. Remove `chains/night/STOP` if you ran `stop`, then run the same `run` command again. |
+
+## Learn more
+
+- [Included skill](skills/handoff-chains/SKILL.md): lets Claude Code write the briefs for you.
+- [Plugins](docs/PLUGINS.md): install the skill for Claude Code, Codex and OpenCode.
+- [Example chain](examples/chain/): a ready folder with `push: false` and a `Tests` command.
+- [All chain settings](docs/chains.md).
 
 ## The older YAML workflow engine
 

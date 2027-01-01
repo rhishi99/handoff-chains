@@ -14,7 +14,8 @@ export const chainUsage=`Chains (a folder of briefs):
   handoff-chains status <folder> [--json]
   handoff-chains stop <folder>
 Run the same command again to continue. Each chain commits to its own branch and worktree.
-With push: origin in chain.yaml it also saves that branch to the remote after every task. It never pushes the default branch.`;
+With push: origin in chain.yaml, which init sets when an origin remote exists, it also saves that branch
+to the remote after every task. Set push: false to keep every branch on this computer. It never pushes the default branch.`;
 
 /** True when the command is about a chain folder rather than a workflow file or run ID. */
 export function isChainCommand([cmd,...rest]){

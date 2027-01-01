@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.2.0 (not on npm)
+## 0.2.0 (2027-01-01)
 
+- First release on npm: `npm install -g handoff-chains`.
 - `spendCap` in `chain.yaml` pauses the chain at an amount in US dollars. The report shows the cost of each task. Claude Code only.
 - Fixed: a brief parked twice within one second stopped the chain.
 - `Route:` in a brief picks the model and effort: `code`, `ui`, `light`, or your own under `routes`.

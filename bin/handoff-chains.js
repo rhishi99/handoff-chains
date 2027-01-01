@@ -10,7 +10,7 @@ import {storeDir,runDir,read,safeStepId} from '../src/state.js';
 import {createRun,executeRun,inspect,approve,retry,stop,expandWorkflow,requiredPermissions} from '../src/engine.js';
 import {chainCommand,chainUsage,isChainCommand} from '../src/chain/cli.js';
 const require=createRequire(import.meta.url);
-const usage=`Handoff Chains 0.1
+const usage=`Handoff Chains ${require('../package.json').version}
 ${chainUsage}
 
 Workflow files (YAML graph):
@@ -28,7 +28,8 @@ Workflow files (YAML graph):
   handoff-chains logs <run-id> <step-id> [--repo <git-root>] [--home <state-dir>]
   handoff-chains events <run-id> [--repo <git-root>] [--home <state-dir>]
   handoff-chains --version
-State defaults to .chains/ in the working directory; never pushes or publishes.
+State defaults to .chains/ in the working directory. The older workflow engine does not push or publish.
+Chains push their own branches only when chain.yaml sets a remote, which init does when origin exists.
 Trusted workflows only. External commands and agents require explicit grants.`;
 function parse(args) {
   const flags={},pos=[];

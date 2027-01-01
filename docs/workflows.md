@@ -18,7 +18,7 @@ deployment, API-key handling or account rotation.
 ## Install and try
 
 Requires Node.js 22.13+ and Git (Git is only necessary for real command/agent steps).
-The package is not published. From this checkout:
+Install with `npm install -g handoff-chains`, or from a clone of this repository:
 
 ```sh
 npm ci --ignore-scripts
