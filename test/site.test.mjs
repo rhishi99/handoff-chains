@@ -87,7 +87,7 @@ test('site: commands and flags do not wrap inside a name',()=>{
  const index=read('index.html');
  assert.match(index,/\.nw,td code\{white-space:nowrap\}/);
  assert.match(index,/chains\/night <span class="nw">--allow-agent<\/span><\/p>/);
- assert.match(index,/<pre id="cmd">git clone https:\/\/github\.com\/rhishi99\/<wbr><span class="nw">handoff-chains<\/span>/);
+ assert.match(index,/<pre id="cmd">npm install -g <span class="nw">handoff-chains<\/span>/);
 });
 
 // Three browsers starting at once can take more than the 10 s limit for other actions to load the first page.

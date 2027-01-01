@@ -1,7 +1,7 @@
 # Distribution and release checklist
 
-This repository is public under the MIT license. It is not published on npm,
-and it is not a marketplace plugin, deployed GitHub Pages site, or hosted service.
+This repository is public under the MIT license. It is published on npm as
+`handoff-chains`, and its site is on GitHub Pages. It is not a marketplace plugin or a hosted service.
 
 ## Build and check locally
 
@@ -23,15 +23,14 @@ local run-state, or unreviewed logs.
 
 The `site/` folder runs without a framework/build process. Open it locally or
 serve it in a trusted environment. It contains noindex/nofollow metadata and a
-restrictive robots.txt; no canonical URL or published URL is set before deployment.
+restrictive robots.txt; the workflow sets the canonical URL in its output copy.
 
 The manual GitHub Pages workflow does **not** run on push. Only an explicit
 `PUBLISH-SITE` input on `main` prepares a separate output copy, injects exact
 GitHub Pages absolute canonical and share-image URLs, writes sitemap and robots
-rules, and deploys. The site is not deployed.
+rules, and deploys.
 
 See [official GitHub Pages workflow guidance](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
-The workflow and pinned action references were prepared, not executed on GitHub.
 
 For search and social sharing, verify the live canonical links, sitemap, title,
 descriptions, social-preview image and accessibility after authorized deployment.
@@ -43,7 +42,7 @@ rankings or search indexing are guaranteed.
 See [PLUGINS](PLUGINS.md). Test the skill in a trusted repository with the
 intended Claude Code, Codex and OpenCode versions and explicit model permissions.
 Manifest packages and the local skill installer do not authorize publishing to
-a plugin directory. Marketplace and npm publication are separate owner decisions.
+a plugin directory. A marketplace listing and each npm release are separate owner decisions.
 
 ## Before calling it a release
 

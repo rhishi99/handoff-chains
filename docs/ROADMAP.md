@@ -13,7 +13,6 @@ This is what works today, what is planned next, and what is not planned. The ord
 
 ## What is next
 
-- An npm package so `handoff-chains` can be installed without cloning this repository.
 - Support for more agents beyond Claude Code and `agy`.
 - A live status view for running chains.
 

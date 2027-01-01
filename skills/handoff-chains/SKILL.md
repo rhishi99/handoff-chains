@@ -43,7 +43,7 @@ Done when: the filter works together with the category filter, and an empty fiel
 
 Read `handoff-chains status <folder>` and `logs/REPORT.md` in that folder. Report what landed, what is parked and why, and the result of `final`. Compare the landed work with what the user asked for, and run the app if you can. Write new briefs for the gaps. Do not merge, push or deploy without the user's yes. Never print API keys or whole logs.
 
-If the `handoff-chains` command is missing, point to the install steps in the README. It is not on npm.
+If the `handoff-chains` command is missing, point to `npm install -g handoff-chains`.
 
 ## Older YAML workflows
 

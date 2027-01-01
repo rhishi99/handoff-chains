@@ -45,9 +45,15 @@ chains side by side. Work that passes your checks becomes commits on a separate 
    Passing commits land on `chain/night` (or the `branch` set in `chain.yaml`).
    Failing work is saved on `parked/...` branches. Read `chains/night/logs/REPORT.md` for every result.
 
-## Install from this checkout
+## Install
 
-This package is not published on npm. It needs Node.js 22.13+, Git, and Claude Code (or `agy`).
+It needs Node.js 22.13+, Git, and Claude Code (or `agy`).
+
+```sh
+npm install -g handoff-chains
+```
+
+To run it from a clone of this repository instead:
 
 ```sh
 npm ci --ignore-scripts

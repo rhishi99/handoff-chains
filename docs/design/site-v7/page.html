@@ -87,7 +87,7 @@ footer{padding-block:72px 44px}.foot{display:flex;flex-wrap:wrap;align-items:cen
 <div class="w top"><div><h1>Chained execution of your tasks in AI&nbsp;agents</h1>
 <p class="lead">Write one short file per coding task and run one command. Each task gets a new Claude Code session, one after another. Work that passes your tests is committed to a separate branch. Work that fails is set aside for you.</p>
 <div class="peek" role="img" aria-label="Example: one command runs a folder of three tasks. Two are committed, one of them after a repair. The third is set aside because its test still fails."><p>handoff-chains run chains/night <span class="nw">--allow-agent</span></p><dl><dt>01-cart-fee.md</dt><dd class="ok">Committed</dd><dt>02-search-filters.md</dt><dd class="ok">Repaired, committed</dd><dt>03-login-redirect.md</dt><dd class="no">Test failed, set aside</dd></dl></div>
-<div class="act"><a class="btn" href="#task">See an example</a><a class="btn quiet" href="#start">Install from source</a></div></div><div class="spot"><canvas id="chain" aria-hidden="true"></canvas></div><button class="pause">Pause motion</button></div></header>
+<div class="act"><a class="btn" href="#task">See an example</a><a class="btn quiet" href="#start">Install</a></div></div><div class="spot"><canvas id="chain" aria-hidden="true"></canvas></div><button class="pause">Pause motion</button></div></header>
 
 <section id="how"><div class="w"><h2>How it works</h2><p class="lead">You start it once. Each task gets a new Claude Code session, then your tests, then a review by a second session. You do not have to watch.</p>
 <figure class="flow">/*WIDE*//*TALL*/</figure></div></section>
@@ -157,11 +157,8 @@ fix(cart): add delivery fee
 <li><h3>Pushing is a setting</h3><p><code>push: origin</code> saves the run's branches to your remote after each task. <code>push: false</code> keeps them on your computer. Check this line in <code>chain.yaml</code> before you start.</p></li></ul>
 <div class="slab" style="background:var(--silver);color:var(--k)"><h3>Permission prompts are off during a run</h3><p style="color:#2c3035">Nobody is there to answer them. The file check looks at your project after each task. It does not stop Claude Code from reaching other files or running commands on your computer. This is not a sandbox, so use it only with code and tasks you trust.</p></div></div></section>
 
-<section id="start" class="light"><div class="w"><h2>Install and run your first task</h2><p class="lead">You need Node.js 22.13 or newer, Git and Claude Code. It runs on Windows, macOS and Linux. It is not on npm yet, so you install it from the source.</p>
-<ol class="steps go"><li><h3>Install</h3><p>This gives you the <code>handoff-chains</code> command.</p><div class="term"><pre id="cmd">git clone https://github.com/rhishi99/<wbr><span class="nw">handoff-chains</span>
-cd handoff-chains
-npm ci --ignore-scripts
-npm link</pre><button id="copy">Copy commands</button></div></li>
+<section id="start" class="light"><div class="w"><h2>Install and run your first task</h2><p class="lead">You need Node.js 22.13 or newer, Git and Claude Code. It runs on Windows, macOS and Linux.</p>
+<ol class="steps go"><li><h3>Install</h3><p>This gives you the <code>handoff-chains</code> command.</p><div class="term"><pre id="cmd">npm install -g <span class="nw">handoff-chains</span></pre><button id="copy">Copy command</button></div></li>
 <li><h3>Write a task</h3><p>Do this in your own project. Rename the example file to <code>01-example.md</code> and put your task in it. Then check it.</p><div class="term"><pre>handoff-chains init chains/night
 handoff-chains check chains/night</pre></div></li>
 <li><h3>Run it</h3><p><code>--allow-agent</code> means you accept that permission prompts are off.</p><div class="term"><pre>handoff-chains run chains/night \

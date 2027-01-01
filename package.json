@@ -4,6 +4,12 @@
   "description": "Chained execution of your tasks in AI agents: a folder of task briefs in, one tested branch out",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rhishi99/handoff-chains.git"
+  },
+  "homepage": "https://rhishi99.github.io/handoff-chains/",
+  "bugs": "https://github.com/rhishi99/handoff-chains/issues",
   "engines": {
     "node": ">=22.13.0"
   },
