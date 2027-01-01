@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {loadConfig,initFolder} from '../src/chain/briefs.js';
-import {setup,git,brief,PASS} from '../test-support/chain-setup.mjs';
+import {setup,git,brief,PASS,fakeAgy} from '../test-support/chain-setup.mjs';
 
 const good={write:{'a.txt':'a\n'}},bad={write:{'b.txt':'BROKEN\n'}};
 const remoteBranches=x=>git(x.remote,'for-each-ref','--format=%(refname:short)','refs/heads').split('\n').filter(Boolean);
@@ -51,4 +51,22 @@ test('a missing remote is refused before any work, and init picks the value',asy
   git(x.repo,'remote','remove','origin');
   const local=path.join(x.repo,'chains/local');initFolder(local);assert.equal(loadConfig(local).push,false);
   fs.writeFileSync(path.join(x.folder,'chain.yaml'),'push: true\n');assert.throws(()=>loadConfig(x.folder),/push must be/);
+});
+
+test('provider agy with push saves landed and parked work while keeping agy and notes isolated',async t=>{
+  const x=setup(t,[{...good,write:{...good.write,'.handoff/CURRENT.md':'LOCAL NOTE\n'},git:['push','origin','HEAD:refs/heads/leak']},PASS,bad,bad,bad,bad],
+    {program:fakeAgy,config:'provider: agy\nmodel: gemini-test-medium\npush: origin\n',briefs:{'01-a':brief(),'02-b':brief('b')}});
+  publishMain(x);const main=git(x.remote,'rev-parse','main');
+  const s=await x.run();
+  const names=remoteBranches(x);
+  assert.equal(s.steps['01-a'].status,'landed');
+  assert.equal(s.steps['01-a'].peak,null);
+  assert.equal(s.steps['02-b'].status,'parked');
+  assert.equal(git(x.remote,'rev-parse','chain/chain'),git(x.repo,'rev-parse','chain/chain'));
+  assert.equal(git(x.remote,'ls-tree','-r','--name-only','chain/chain','.handoff'),'');
+  assert.equal(names.filter(n=>n.startsWith('parked/')).length,2);
+  assert.ok(!names.includes('leak'));
+  assert.equal(git(x.remote,'rev-parse','main'),main);
+  assert.match(x.report(),/Largest context: unknown \(agy reports no token counts\)/);
+  assert.match(x.report(),/Pushed to `origin`: `chain\/chain`/);
 });

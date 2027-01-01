@@ -6,9 +6,11 @@ import YAML from 'yaml';
 import {git} from './worktree.js';
 
 const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
-const defaults={version:1,model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,
+const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,
   setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[],push:false};
 const known=new Set([...Object.keys(defaults),'branch','base']);
+// Claude Code's short names, which agy does not know.
+const CLAUDE_ALIAS=/^(sonnet|opus|haiku|fable)$/i;
 const isArgv=v=>Array.isArray(v)&&v.length>0&&v.every(x=>typeof x==='string'&&x);
 const fail=m=>{throw new Error('chain.yaml: '+m)};
 
@@ -22,6 +24,13 @@ export function loadConfig(folder){
   for(const k of Object.keys(raw))if(!known.has(k))fail('unknown setting '+k);
   const c={...defaults,...raw,name:path.basename(folder).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'chain'};
   c.branch??='chain/'+c.name;
+  if(!['claude','agy'].includes(c.provider))fail('provider must be claude or agy');
+  if(c.provider==='agy'){
+    if(raw.model===undefined)fail('provider agy needs a model; run `agy models` to list them');
+    if(/xhigh/i.test(c.model))fail('model must not be an xhigh one with provider agy');
+    if(CLAUDE_ALIAS.test(c.model))fail('model '+c.model+' is a Claude Code name; run `agy models` to list agy names');
+    c.agent=raw.agent??['agy'];
+  }
   if(c.version!==1)fail('version must be 1');
   for(const k of ['branch','model','effort'])if(typeof c[k]!=='string'||!c[k]||c[k].startsWith('-'))fail(k+' must be text');
   if(c.base!==undefined&&(typeof c.base!=='string'||!c.base||c.base.startsWith('-')))fail('base must be a branch or commit');
@@ -63,6 +72,8 @@ export function parseBrief(name,text,config){
   if(!head.Commit)throw new Error(name+': needs a "Commit: message" header on top');
   if(!lines.slice(i).join('').trim())throw new Error(name+': has no task text');
   if(head.Model!==undefined&&!/^[A-Za-z0-9][\w.:\/-]*$/.test(head.Model))throw new Error(name+': Model is not valid');
+  if(config.provider==='agy'&&/xhigh/i.test(head.Model??''))throw new Error(name+': Model must not be an xhigh one with provider agy');
+  if(config.provider==='agy'&&CLAUDE_ALIAS.test(head.Model??''))throw new Error(name+': Model is a Claude Code name, not an agy one');
   if(head.Allowed!==undefined){if(!head.Allowed)throw new Error(name+': Allowed is empty');regex(head.Allowed,name+': Allowed')}
   const tests={};
   for(const key of Object.keys(config.tests)){
@@ -108,6 +119,8 @@ export function initFolder(folder){
   let remote='';try{remote=git(folder,'remote').split(/\r?\n/).includes('origin')?'origin':''}catch{} // not in a repository yet
   const put=(f,t)=>{const p=path.join(folder,f);if(!fs.existsSync(p))fs.writeFileSync(p,t)};
   put('chain.yaml',`version: 1
+# provider: agy runs the Antigravity CLI instead of Claude Code; it needs an agy model name below.
+provider: claude
 model: sonnet
 effort: medium
 # Start a fresh session when one reaches this many tokens of context.

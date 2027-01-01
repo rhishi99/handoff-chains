@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {runCommand} from '../adapter.js';
 
-const LIMIT=/hit your .*limit|usage limit|session limit|weekly limit|rate.?limit|limit reached|overloaded|\b(?:429|529)\b/i;
+export const LIMIT=/hit your .*limit|usage limit|session limit|weekly limit|rate.?limit|limit reached|overloaded|\b(?:429|529)\b/i;
 
 /** Reads new lines of a growing JSONL log. */
 export class ClaudeStream{

@@ -6,7 +6,16 @@ import {childEnvironment} from '../adapter.js';
 import {resolveTrustedNative} from '../platform.js';
 
 const EXTRA=['CLAUDE_CONFIG_DIR','CLAUDE_CODE_GIT_BASH_PATH','PROGRAMFILES','PROGRAMFILES(X86)','PROGRAMW6432','PROGRAMDATA','COMMONPROGRAMFILES','PUBLIC','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE','OS','SHELL'];
+// Session notes written by the handoff tool. They guide the next session and are never part of a change.
+export const NOTES='.handoff';
+const NOTE=NOTES+'/CURRENT.md',NOTE_LIMIT=6000;
 let exe;
+/** Removes every link at or under p, never what it points to. */
+const unlinkLinks=p=>{
+  const stat=fs.lstatSync(p,{throwIfNoEntry:false});
+  if(stat?.isSymbolicLink())fs.unlinkSync(p);
+  else if(stat?.isDirectory())for(const name of fs.readdirSync(p))unlinkLinks(path.join(p,name));
+};
 const run=(cwd,args,env,timeout=600000)=>execFileSync(exe??=resolveTrustedNative('git'),args,{cwd,env,encoding:'utf8',maxBuffer:64*1024*1024,timeout,stdio:['ignore','pipe','pipe'],windowsHide:true}).trimEnd();
 const cleanEnv=()=>Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.toUpperCase().startsWith('GIT_')));
 export function git(cwd,...args){
@@ -64,10 +73,28 @@ export class Tree{
   constructor(root,branch){this.root=root;this.branch=branch}
   git(...args){return git(this.root,...args)}
   head(){return this.git('rev-parse','HEAD')}
-  dirty(){return this.git('status','--porcelain')!==''}
+  dirty(){return this.git('status','--porcelain').split('\n').some(l=>l&&!/^\?\? "?\.handoff(\/|"?$)/.test(l))}
   onBranch(){return this.git('branch','--show-current')===this.branch}
   /** Stage everything since base, also when the agent made commits, and return the exact tree. */
-  stage(base){this.git('reset','-q','--soft',base);this.git('add','-A');return this.git('write-tree')}
+  stage(base){this.git('reset','-q','--soft',base);this.git('add','-A');this.git('reset','-q',base,'--',NOTES);return this.git('write-tree')}
+  /** The note a session left, or ''. A tracked note counts only if it differs from base; links out of the worktree are ignored. */
+  readNote(base){
+    try{
+      const file=fs.realpathSync.native(path.join(this.root,NOTE)),inside=path.relative(fs.realpathSync.native(this.root),file);
+      if(inside.startsWith('..')||path.isAbsolute(inside)||!fs.statSync(file).isFile())return '';
+      if(this.git('ls-tree','--name-only',base,'--',NOTE)&&!this.git('diff','--name-only',base,'--',NOTE))return '';
+      const fd=fs.openSync(file,'r'),buf=Buffer.alloc(NOTE_LIMIT);
+      try{return buf.toString('utf8',0,fs.readSync(fd,buf,0,buf.length,0)).trim()}finally{fs.closeSync(fd)}
+    }catch(e){if(['ENOENT','ENOTDIR','ELOOP'].includes(e.code))return '';throw e}
+  }
+  /** Removes the last session's note and puts tracked files under .handoff/ back as base has them. */
+  clearNote(base){
+    const dir=path.join(this.root,NOTES),tracked=this.git('ls-tree','-r','--name-only',base,'--',NOTES).split('\n').filter(Boolean);
+    unlinkLinks(dir); // first: git and rm would otherwise write and delete through them
+    if(tracked.length)this.git('checkout','-q',base,'--',NOTES);
+    // The checkout can bring back a tracked link, so look again before deleting.
+    if(!tracked.includes(NOTE)&&fs.lstatSync(dir,{throwIfNoEntry:false})?.isDirectory())fs.rmSync(path.join(this.root,NOTE),{recursive:true,force:true});
+  }
   staged(...args){return this.git('diff','--cached','--name-only','--no-renames','-z',...args).split('\0').filter(Boolean)}
   restore(tree){this.git('read-tree',tree);this.git('checkout-index','-af');this.git('clean','-fdq')}
   commit(message,step){this.git('commit','-q','-m',message,'-m','Handoff-Chain-Step: '+step);return this.git('rev-parse','--short','HEAD')}

@@ -7,12 +7,13 @@ import {fileURLToPath} from 'node:url';
 import {runChain} from '../src/chain/runner.js';
 
 export const fake=fileURLToPath(new URL('./fake-claude.mjs',import.meta.url));
+export const fakeAgy=fileURLToPath(new URL('./fake-agy.mjs',import.meta.url));
 export const bin=fileURLToPath(new URL('../bin/handoff-chains.js',import.meta.url));
 export const git=(cwd,...a)=>execFileSync('git',a,{cwd,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
 export const PASS={answer:'Looks right.\nVERDICT: PASS'},FIX={answer:'a.txt:1 is wrong\nVERDICT: FIX'};
 export const brief=(n='a')=>`Commit: feat: add ${n}\nAllowed: ^(${n}\\.txt|test/)\n\nCreate ${n}.txt.\nTests: this line is prose, not a header.\n`;
 
-export function setup(t,script,{briefs={'01-a':brief()},config=''}={}){
+export function setup(t,script,{briefs={'01-a':brief()},config='',program=fake}={}){
   const root=fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(),'chain-test-')));
   t.after(()=>fs.rmSync(root,{recursive:true,force:true,maxRetries:5,retryDelay:100}));
   const repo=path.join(root,'repo'),folder=path.join(root,'chain'),play=path.join(root,'play'),remote=path.join(root,'remote.git');
@@ -25,7 +26,7 @@ export function setup(t,script,{briefs={'01-a':brief()},config=''}={}){
   fs.writeFileSync(path.join(repo,'check.cjs'),"const fs=require('fs');fs.writeFileSync('stray.log','x');for(const f of fs.readdirSync('.'))if(f.endsWith('.txt')&&fs.readFileSync(f,'utf8').includes('BROKEN')){console.error('found broken text');process.exit(1)}\n");
   git(repo,'add','-A');git(repo,'commit','-q','-m','start');
   fs.writeFileSync(path.join(play,'script.json'),JSON.stringify(script));
-  fs.writeFileSync(path.join(folder,'chain.yaml'),`agent: [node, ${JSON.stringify(fake)}, ${JSON.stringify(play)}]\nchecks: [[node, check.cjs]]\n${config}`);
+  fs.writeFileSync(path.join(folder,'chain.yaml'),`agent: [node, ${JSON.stringify(program)}, ${JSON.stringify(play)}]\nchecks: [[node, check.cjs]]\n${config}`);
   for(const [k,v] of Object.entries(briefs))fs.writeFileSync(path.join(folder,k+'.md'),v);
   const wt=path.join(root,'wt'),slept=[];
   return {root,repo,folder,play,wt,remote,slept,prompt:n=>fs.readFileSync(path.join(play,'prompt-'+n+'.txt'),'utf8'),

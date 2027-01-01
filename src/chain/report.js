@@ -2,11 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const cell=t=>String(t??'').replace(/\s+/g,' ').replaceAll('|','\\|').slice(0,240);
-const k=n=>n?Math.round(n/1000)+'k':'-';
+const k=n=>n===null?'unknown':n?Math.round(n/1000)+'k':'-';
+const unknown=(values,total)=>values.includes(null)?null:total(values);
 export function summary(state){
   const steps=Object.values(state.steps),count=x=>steps.filter(s=>s.status===x).length;
   return {name:state.name,status:state.status,message:state.message,branch:state.branch,worktree:state.worktree,landed:count('landed'),parked:count('parked'),blocked:count('blocked'),
-    alreadyDone:count('already-done'),pending:count('pending')+count('running'),sessions:steps.reduce((n,s)=>n+s.sessions,0),largestContext:Math.max(0,...steps.map(s=>s.peak)),pushError:state.push?.error??null,outputTokens:steps.reduce((n,s)=>n+s.output,0),limitWaits:state.limits.length};
+    alreadyDone:count('already-done'),pending:count('pending')+count('running'),sessions:steps.reduce((n,s)=>n+s.sessions,0),largestContext:unknown(steps.map(s=>s.peak),v=>Math.max(0,...v)),pushError:state.push?.error??null,outputTokens:unknown(steps.map(s=>s.output),v=>v.reduce((n,x)=>n+x,0)),limitWaits:state.limits.length};
 }
 function pushLines(state,config){
   const saved=state.push?.remote===config.push?Object.keys(state.push?.saved??{}):[],error=config.push&&state.push?.error;
@@ -21,7 +22,7 @@ export function reportText(state,config){
   for(const [name,s] of Object.entries(state.steps))lines.push('| '+[name,s.status,s.commit??s.branch??'-',s.sessions,k(s.peak),cell(s.note)||'-'].join(' | ')+' |');
   if(state.invalid?.length)lines.push('','Skipped, fix the header:',...state.invalid.map(e=>'- '+cell(e)));
   for(const f of state.final??[])lines.push('','Final check `'+f.command+'`: '+(f.ok?'passed':'FAILED'));
-  lines.push('',t.sessions+' sessions. Largest context: '+k(t.largestContext)+' tokens (new session at '+k(config.handoffAt)+'). Usage-limit waits: '+t.limitWaits+'.',
+  lines.push('',t.sessions+' sessions. Largest context: '+k(t.largestContext)+(config.provider==='agy'?' (agy reports no token counts)':' tokens (new session at '+k(config.handoffAt)+')')+'. Usage-limit waits: '+t.limitWaits+'.',
     'Started '+state.startedAt+'. Updated '+new Date().toISOString()+'.','',
     ...pushLines(state,config),'Review branch `'+state.branch+'` in `'+state.worktree+'`, then merge it yourself.','');
   return lines.join('\n');
