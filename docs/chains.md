@@ -5,7 +5,7 @@ session, so one long conversation never builds up. `provider: agy` uses agy inst
 
 ```sh
 handoff-chains init chains/night          # creates chain.yaml, _rules.md, _review.md and an example
-handoff-chains check chains/night         # checks every brief before you leave
+handoff-chains check chains/night [--repo <path>]  # checks every brief before you leave
 handoff-chains run chains/night --allow-agent [--until 08:00] [--worktree <path>] [--repo <path>] [--detach] [--json]
 handoff-chains status chains/night [--json]
 handoff-chains stop chains/night
