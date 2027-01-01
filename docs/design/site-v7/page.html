@@ -60,8 +60,8 @@ nav a{padding:10px 0;font-weight:500;text-decoration:none}nav a:hover{text-decor
 .play output{font-size:32px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
 input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--silver);background:none}
 .say{margin-top:18px;font-size:clamp(20px,2.2vw,26px);line-height:1.35;font-weight:500;letter-spacing:-.015em;min-height:4.1em;max-width:52ch}
-table{width:100%;border-collapse:collapse;margin-top:40px}th,td{text-align:left;vertical-align:top;padding:18px 24px 18px 0;border-top:1px solid var(--line)}
-thead th{border:0;color:var(--mid);font-weight:500;padding-bottom:10px}tbody th{font-weight:600;width:24%}td{width:38%;color:var(--mid)}td:last-child{color:inherit;font-weight:500}
+.cmp{position:relative;overflow-x:auto;margin-top:36px}table{width:100%;min-width:900px;table-layout:fixed;border-collapse:collapse;font-size:15px}caption{text-align:left;color:var(--mid);padding-bottom:18px}th,td{text-align:left;vertical-align:top;padding:16px 16px 16px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+thead th{border:0;color:var(--mid);font-weight:500;padding-top:0;padding-bottom:10px}tbody th{font-weight:600}td{color:var(--mid)}td:first-of-type{color:inherit;font-weight:500}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .two{display:grid;gap:0 clamp(36px,6vw,88px);margin-top:36px}.two li{padding:20px 0;border-top:1px solid var(--line)}.two p{color:var(--mid);margin-top:5px;max-width:56ch}
 .slab{margin-top:44px;background:var(--k);color:var(--ink);border-radius:26px;padding:clamp(24px,3vw,38px);display:grid;gap:14px clamp(36px,6vw,88px)}.slab h3{font-size:26px}.slab p{color:#c3c8ce}
 .duo{display:grid;gap:36px clamp(36px,6vw,88px);align-items:center}.duo p+p{margin-top:16px}
@@ -76,8 +76,7 @@ footer{padding-block:72px 44px}.foot{display:flex;flex-wrap:wrap;align-items:cen
 @media(max-width:899px){nav a:last-child{display:none}}
 @media(max-width:700px){.flow .fw{display:none}.flow .fn{display:block}.peek{font-size:12.5px;padding:14px}.peek dl{gap:4px 14px}pre{font-size:13px}.term pre{font-size:12.5px}.term{padding:20px 16px}.stair pre{padding:20px 18px}.logo{width:100%}nav{gap:0 20px}nav a:not(.logo){font-size:15px}nav a:nth-last-child(2){display:none}
 .row{grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0}.track{grid-row:2;grid-column:1/-1}
-.play{grid-template-columns:auto 1fr;gap:4px 14px}.play input{grid-row:2;grid-column:1/-1}
-thead{display:none}tr{display:block;border-top:1px solid var(--line);padding:16px 0}tbody th,td{display:block;width:auto;border:0;padding:3px 0}td::before{content:attr(data-l) ": ";font-weight:600}}
+.play{grid-template-columns:auto 1fr;gap:4px 14px}.play input{grid-row:2;grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}:root,.tank i,.grow,.dot{animation:none}}
 :root.stopped{animation-play-state:paused}
 </style></head><body>
@@ -110,7 +109,8 @@ Include items at exactly that price.</pre></li>
 <li><div><h3>A second session reviews it</h3><p>A review is on by default. If it passes, the change is committed to the branch and the next task starts. When all tasks are done, you read the report and merge what you want.</p></div><pre><b>Branch chain/night</b><s>feat(search): filter by price</s>
 fix(cart): add delivery fee
 
-<i>Next:</i> 03-login-redirect.md</pre></li></ol></div></section>
+<i>Next:</i> 03-login-redirect.md</pre></li></ol>
+<p class="also">A route picks the model for a task. <code>Route: code</code> uses Sonnet and is the default. <code>Route: ui</code> uses Sonnet with high effort. <code>Route: light</code> uses Haiku and skips the review and the new-test rule. You can change the models in <code>chain.yaml</code>.</p></div></section>
 
 <section id="night"><div class="w"><h2>Example: five tasks in one night</h2><p class="lead">You can also run it while you are in a meeting. Drag the slider to see what happens when a test fails or your usage limit is reached. The tasks and times are made up.</p>
 <div class="night" id="rows"></div>
@@ -130,6 +130,20 @@ fix(cart): add delivery fee
 <li><h3>Tests for older code</h3><p>Write one file per module. Allow changes only in the test folder.</p></li>
 <li><h3>Moving to a new library</h3><p>Write one file per folder. Each task builds on the commits before it.</p></li>
 <li><h3>A list too long for one sitting</h3><p>Write the tasks down, start the run, and do something else.</p></li></ul>
+<h2 id="cmp" style="margin-top:clamp(72px,8vw,112px)">How it compares</h2>
+<div class="cmp" role="region" aria-labelledby="cmp-cap" tabindex="0"><table>
+<caption id="cmp-cap">Handoff Chains and four similar projects</caption>
+<thead><tr><th scope="col">Feature</th><th scope="col">Handoff Chains</th><th scope="col"><a href="https://github.com/frankbria/ralph-claude-code">frankbria/<wbr>ralph-claude-code</a></th><th scope="col"><a href="https://github.com/kris-hansen/comanda">kris-hansen/<wbr>comanda</a></th><th scope="col"><a href="https://github.com/Fornace/claude-overnight">Fornace/<wbr>claude-overnight</a></th><th scope="col"><a href="https://github.com/hareware-labs/cq">hareware-labs/<wbr>cq</a></th></tr></thead>
+<tbody>
+<tr><th scope="row">List of tasks</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Workflow files, not a task list</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Plans tasks from one goal, or takes a task file</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+<tr><th scope="row">New session per task</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Keeps one session by default; <code>--no-continue</code> starts fresh</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+<tr><th scope="row">Waits for the usage limit</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> At the 5-hour limit</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Waits on rate limits</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
+<tr><th scope="row">Test gate run by the tool</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Tests you name</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Quality gates with your tests</td><td>Not documented</td><td>Not documented</td></tr>
+<tr><th scope="row">Review by a second session</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> On by default</td><td>Not documented</td><td>In workflows you write</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> After each wave</td><td>Not documented</td></tr>
+<tr><th scope="row">Dollar cap</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> <code>spendCap</code>, off by default, Claude Code only</td><td>E2B sandbox runs only</td><td>Not documented</td><td>Extra usage only</td><td>Shows cost; no cap documented</td></tr>
+<tr><th scope="row">Windows</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Not documented</td><td>Not documented; names macOS and Linux</td></tr>
+</tbody></table></div>
+<p class="also">The columns for the other tools come from their READMEs, read on 2027-01-01. Those tools also do things this table does not list.</p>
 <div class="slab"><h3>When not to use it</h3><p>For one quick edit, ask Claude Code directly. If you do not know yet how to test the result, work that out in a normal session first.</p></div></div></section>
 
 <section id="code"><div class="w"><h2>What happens to your code</h2><p class="lead">Your main branch stays as it is. All work goes to a separate branch, and you decide what to merge.</p>
