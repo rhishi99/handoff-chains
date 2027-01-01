@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /** Build a publish-ready COPY of the private source-preview site. Never deploys. */
 import { cpSync, existsSync, readFileSync, readdirSync, writeFileSync, lstatSync } from 'node:fs';
-import {resolve,relative,join,sep} from 'node:path';
+import {resolve,relative,join,sep,isAbsolute} from 'node:path';
 import {parseArgs} from 'node:util';
 import {fileURLToPath} from 'node:url';
 
@@ -19,7 +19,7 @@ function assertRegularTree(root){
 }
 export function prepare({source,output,baseUrl,repository}){
   const src=resolve(source),out=resolve(output);
-  const inside=(a,b)=>{const r=relative(a,b);return !r||(!r.startsWith('..'+sep)&&r!=='..'&&!r.startsWith(sep));};
+  const inside=(a,b)=>{const r=relative(a,b);return !r||(!r.startsWith('..'+sep)&&r!=='..'&&!isAbsolute(r));}; // relative() is absolute across Windows drives
   if(inside(src,out)||inside(out,src)||existsSync(out))throw Error('Output must be a new directory outside the source');
   const base=checkedURL(baseUrl,'base URL')+'/',repo=checkedURL(repository,'repository');
   assertRegularTree(src);
