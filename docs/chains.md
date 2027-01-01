@@ -11,7 +11,7 @@ handoff-chains status chains/night [--json]
 handoff-chains stop chains/night
 ```
 
-The report is `chains/night/logs/REPORT.md`. Run the same command again to continue after a stop, a restart or a crash.
+The report is `chains/night/logs/REPORT.md`. Run the same command again to continue after a stop, a restart or a crash (remove `chains/night/STOP` first if you ran `stop`).
 
 See [examples/chain/README.md](../examples/chain/README.md) for a small chain folder you can copy.
 
