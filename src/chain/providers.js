@@ -2,11 +2,16 @@
 import {runAgent} from './agent.js';
 import {runAgy} from './agy.js';
 import {runCodex} from './codex.js';
+import {runCopilot} from './copilot.js';
 import {runOpenCode} from './opencode.js';
 
 // context, output, cost: what a session reports. ownModel: it needs a model name of its own, not a Claude Code one,
-// in the form of its pattern if it has one. effortIfSet: the default effort is not passed on.
+// in the form of its pattern if it has one, and defaults to its model if it has one. effortIfSet: the default effort is
+// not passed on. ownLogin: its sessions do not get the GH_TOKEN placeholder, which it would prefer over its stored login.
 export const PROVIDERS={
+  copilot:{run:runCopilot,agent:['copilot'],ext:'.jsonl',context:false,output:false,cost:false,effort:true,effortIfSet:true,ownLogin:true,
+    contextNote:' (copilot reports no token counts)',helperRefusal:'helper works with Claude Code only, not with provider copilot',
+    ownModel:{model:'auto',list:'',names:'',one:'a copilot',xhigh:true}},
   opencode:{run:runOpenCode,agent:['opencode'],ext:'.jsonl',context:true,output:true,cost:false,effort:true,effortIfSet:true,
     helperRefusal:'helper works with Claude Code only, not with provider opencode',
     ownModel:{list:'; run `opencode models` to list them',names:'; run `opencode models` to list opencode names',one:'an opencode',xhigh:true,

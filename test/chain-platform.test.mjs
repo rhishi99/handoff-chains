@@ -34,3 +34,9 @@ test('codex is never taken from the current folder or a relative PATH entry',win
 test('a codex shim without its script is refused',windows,t=>{
   assert.throws(()=>resolveInvocation('codex',[],{env:{PATH:folder(t,'codex.cmd')}}),/Cannot resolve codex/);
 });
+
+test('the copilot npm shim becomes Node and the loader beside it',windows,t=>{
+  const loader=path.join('node_modules','@github','copilot','npm-loader.js'),dir=folder(t,'copilot.cmd',loader);
+  assert.deepEqual(resolveInvocation('copilot',['--model','auto'],{env:{PATH:dir}}),{command:process.execPath,args:[path.join(dir,loader),'--model','auto']});
+  assert.throws(()=>resolveInvocation('copilot',[],{env:{PATH:folder(t,'copilot.cmd')}}),/Cannot resolve copilot/);
+});

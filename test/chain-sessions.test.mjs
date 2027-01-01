@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex,fakeOpenCode} from '../test-support/chain-setup.mjs';
+import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex,fakeCopilot,fakeOpenCode} from '../test-support/chain-setup.mjs';
 import {summary} from '../src/chain/report.js';
 import {loadConfig} from '../src/chain/briefs.js';
 
@@ -216,4 +216,68 @@ test('opencode needs a provider/model name and has no helper or spending cap',as
     ['model: test/m\nroutes: {ui: {model: bare}}\n',/routes\.ui\.model must look like/],['model: test/m\nhelper: x\n',/helper .*opencode/],['model: test/m\nspendCap: 5\n',/opencode does not report/]])
     await assert.rejects(setup(t,[],{...base,config:'provider: opencode\n'+config}).run(),message);
   await assert.rejects(setup(t,[],{...opencode,briefs:{'01-a':'Commit: x\nModel: bare\n\nDo it.\n'}}).run(),/provider\/model/);
+});
+
+const copilot={program:fakeCopilot,config:'provider: copilot\n'};
+const flags=['--allow-all-tools','--no-ask-user','--no-auto-update','--no-color','--disable-builtin-mcps','--model','auto','--output-format','json'];
+
+test('copilot gets the prompt on standard input, never its GitHub tools, and a reviewer may not write',async t=>{
+  const x=setup(t,[{write:{'a.txt':'a\n'}},{write:{'a.txt':'reviewer\n'},answer:'Looks right.\nVERDICT: PASS'}],copilot);
+  const s=await x.run();
+  assert.equal(s.steps['01-a'].status,'landed');assert.equal(git(x.wt,'show','HEAD:a.txt'),'a');
+  assert.match(x.prompt(0),/# Your task[\s\S]*Create a\.txt/);
+  assert.deepEqual(args(x,0),flags);assert.deepEqual(args(x,1),[...flags,'--deny-tool','write']);
+  assert.equal(s.steps['01-a'].peak,null);assert.equal(s.steps['01-a'].output,null);
+  assert.equal(summary(s).outputTokens,null);assert.equal(summary(s).costUsd,null);
+  assert.match(x.report(),/Largest context: unknown \(copilot reports no token counts\)/);
+  const y=setup(t,[{write:{'a.txt':'a\n'}},PASS],{...copilot,config:copilot.config+'model: gpt-test\neffort: high\n'});
+  await y.run();
+  const own=[...flags.slice(0,6),'gpt-test',...flags.slice(7),'--reasoning-effort','high'];
+  assert.deepEqual(args(y,0),own);assert.deepEqual(args(y,1),[...own,'--deny-tool','write']);
+});
+
+test('copilot keeps its own login: no GH_TOKEN unless env lists it, while checks stay blocked',async t=>{
+  const before={...process.env};
+  Object.assign(process.env,{GH_TOKEN:'real-gh',GITHUB_TOKEN:'real-github'});
+  t.after(()=>{for(const k of ['GH_TOKEN','GITHUB_TOKEN'])if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k]});
+  const check="require('fs').appendFileSync(process.argv[1],(process.env.GH_TOKEN)+' '+process.env.GITHUB_TOKEN+'\\n')";
+  const go=async(options,env='')=>{
+    const x=setup(t,[{write:{'a.txt':'a\n'}},PASS],options),seen=name=>path.join(x.root,name);
+    const commands=['setup','checks','final'].map(k=>k+': [[node, -e, '+JSON.stringify(check)+', '+JSON.stringify(seen(k))+']]\n').join('');
+    const yaml=path.join(x.folder,'chain.yaml');
+    fs.writeFileSync(yaml,fs.readFileSync(yaml,'utf8').replace(/^checks:.*\n/m,'')+commands+env);
+    assert.equal((await x.run()).status,'complete');
+    for(const k of ['setup','checks','final'])assert.equal(fs.readFileSync(seen(k),'utf8').split(' ')[0],'blocked',k);
+    return [0,1].map(n=>JSON.parse(fs.readFileSync(path.join(x.play,'env-'+n+'.json'),'utf8')));
+  };
+  for(const env of await go(copilot)){
+    assert.equal(env.GH_TOKEN,undefined);assert.equal(env.GITHUB_TOKEN,undefined);
+    assert.match(env.GH_CONFIG_DIR,/no-gh$/);assert.equal(env.HANDOFF_CHAIN,'1');
+    assert.ok(Object.values(env).includes('disabled://no-push'));
+  }
+  for(const env of await go(copilot,'env: [GH_TOKEN, GITHUB_TOKEN]\n')){
+    assert.equal(env.GH_TOKEN,'real-gh');assert.equal(env.GITHUB_TOKEN,'real-github');
+  }
+  for(const env of await go({}))assert.equal(env.GH_TOKEN,'blocked'); // another provider
+});
+
+test('a failed copilot session is a usage limit only by its error or stderr',async t=>{
+  for(const first of [{fail:'You have no quota left'},{fail:'Premium request allowance used up'},{stderr:'You are out of AI credits'}]){
+    const c=clock(t),x=setup(t,[first,{write:{'a.txt':'a\n'}},PASS],copilot);
+    const s=await x.run({sleep:c.sleep,poll:600000});
+    assert.equal(s.status,'complete');assert.equal(s.limits.length,1,JSON.stringify(first));
+  }
+  const c=clock(t),y=setup(t,Array(3).fill({fail:'Execution failed: Model "x" is not available.',output:'429 quota premium request'}),copilot);
+  const failed=await y.run({sleep:c.sleep,poll:600000}).catch(e=>e);
+  assert.equal(failed.status,'agent-failed');assert.match(failed.message,/is not available/);
+  const z=setup(t,Array(3).fill({answer:'quota',exitCode:1}),copilot);
+  assert.equal((await z.run({sleep:c.sleep,poll:600000}).catch(e=>e)).status,'agent-failed');
+});
+
+test('copilot has a default model and no Claude names, helper or spending cap',async t=>{
+  const config=loadConfig(setup(t,[],copilot).folder);
+  assert.equal(config.routes.code.model,'auto');assert.equal(config.routes.light.model,'auto');assert.equal(config.helper,false);
+  for(const [extra,message] of [['model: opus\n',/Claude Code name/],['helper: x\n',/helper .*copilot/],['spendCap: 5\n',/copilot does not report/]])
+    await assert.rejects(setup(t,[],{...copilot,config:copilot.config+extra}).run(),message);
+  await assert.rejects(setup(t,[],{...copilot,briefs:{'01-a':'Commit: x\nModel: haiku\n\nDo it.\n'}}).run(),/not a copilot one/);
 });

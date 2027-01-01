@@ -32,7 +32,10 @@ export function loadConfig(folder){
   if(!names.includes(c.provider))fail('provider must be '+names.slice(0,-1).join(', ')+' or '+names.at(-1));
   const provider=PROVIDERS[c.provider],own=provider.ownModel;
   if(own){
-    if(raw.model===undefined)fail('provider '+c.provider+' needs a model'+own.list);
+    if(raw.model===undefined){
+      if(!own.model)fail('provider '+c.provider+' needs a model'+own.list);
+      c.model=own.model;
+    }
     if(!own.xhigh&&/xhigh/i.test(c.model))fail('model must not be an xhigh one with provider '+c.provider);
     if(CLAUDE_ALIAS.test(c.model))fail('model '+c.model+' is a Claude Code name'+own.names);
     if(own.pattern&&!own.pattern.test(c.model))fail('model '+c.model+' must look like provider/model'+own.list);

@@ -6,7 +6,7 @@ import {atomicJson,lockRun,pidAlive} from '../state.js';
 import {loadConfig,readBriefs,promptFile,RULES,REVIEW} from './briefs.js';
 import {ClaudeStream} from './agent.js';
 import {PROVIDERS} from './providers.js';
-import {git,guardedEnvironment,openWorktree,Tree,NOTES} from './worktree.js';
+import {git,guardedEnvironment,ownLoginEnvironment,openWorktree,Tree,NOTES} from './worktree.js';
 import {Pusher,pushUrls} from './push.js';
 import {writeReport} from './report.js';
 
@@ -185,7 +185,8 @@ class Chain{
       const provider=PROVIDERS[this.config.provider],before=this.tree.stage(base),log=path.join(this.dir,brief.name+'.'+String(++this.state.calls).padStart(3,'0')+'-'+label+provider.ext);
       const {model,effort}=readOnly?this.config.routes.review:brief;
       if(provider.cost)this.state.openLog={file:log,step:brief.name};
-      const r=await provider.run({argv:this.config.agent,model,...(provider.effort?{effort}:{}),startup:this.config.startup,helper:this.config.helper,prompt:prompt+(readOnly?last:carried(step.handoff)||last),cwd:this.tree.root,log,env:{...this.env,HANDOFF_LAYOUT:'default',HANDOFF_DIR:NOTES},readOnly,budget,
+      const env=provider.ownLogin?ownLoginEnvironment(this.env,this.config.env):this.env;
+      const r=await provider.run({argv:this.config.agent,model,...(provider.effort?{effort}:{}),startup:this.config.startup,helper:this.config.helper,prompt:prompt+(readOnly?last:carried(step.handoff)||last),cwd:this.tree.root,log,env:{...env,HANDOFF_LAYOUT:'default',HANDOFF_DIR:NOTES},readOnly,budget,
         handoffAt:this.config.handoffAt,timeoutMs:Math.min(minutes*MINUTE,this.left()),shouldStop:()=>this.stopping(),
         onSpawn:pid=>{this.state.agentPid=pid;this.save()}});
       this.state.agentPid=null;this.state.openLog=null;

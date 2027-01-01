@@ -52,6 +52,13 @@ export function guardedEnvironment(repo,state,names=[]){
   return env;
 }
 
+/** For an agent that logs in by itself: without the GH_TOKEN placeholder, and with the real one only if names lists it. */
+export function ownLoginEnvironment(env,names=[]){
+  const {GH_TOKEN,...own}=env;
+  if(names.some(n=>n.toUpperCase()==='GH_TOKEN'))for(const [k,v] of Object.entries(process.env))if(k.toUpperCase()==='GH_TOKEN')own[k]=v;
+  return own;
+}
+
 export function openWorktree(repo,target,config){
   let created=false;
   if(!fs.existsSync(target)){

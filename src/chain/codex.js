@@ -7,7 +7,7 @@ export const CODEX_LIMIT=/\b429\b|quota|usage_limit|too many requests/i;
 const MAX_LINE=16*1024*1024;
 
 /** The log can be larger than one string may be, so it is read in pieces. A line over MAX_LINE is cut and then skipped. */
-function eachLine(file,line){
+export function eachLine(file,line){
   const fd=fs.openSync(file,'r'),buf=Buffer.alloc(1<<20);
   let parts=[],size=0;
   const keep=piece=>{if(size<MAX_LINE){parts.push(Buffer.from(piece));size+=piece.length}};
