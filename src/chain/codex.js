@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {runCommand} from '../adapter.js';
 import {LIMIT} from './agent.js';
 
-const CODEX_LIMIT=/\b429\b|quota|usage_limit|too many requests/i;
+export const CODEX_LIMIT=/\b429\b|quota|usage_limit|too many requests/i;
 const MAX_LINE=16*1024*1024;
 
 /** The log can be larger than one string may be, so it is read in pieces. A line over MAX_LINE is cut and then skipped. */

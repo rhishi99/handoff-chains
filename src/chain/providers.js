@@ -2,9 +2,15 @@
 import {runAgent} from './agent.js';
 import {runAgy} from './agy.js';
 import {runCodex} from './codex.js';
+import {runOpenCode} from './opencode.js';
 
-// context, output, cost: what a session reports. ownModel: it needs a model name of its own, not a Claude Code one.
+// context, output, cost: what a session reports. ownModel: it needs a model name of its own, not a Claude Code one,
+// in the form of its pattern if it has one. effortIfSet: the default effort is not passed on.
 export const PROVIDERS={
+  opencode:{run:runOpenCode,agent:['opencode'],ext:'.jsonl',context:true,output:true,cost:false,effort:true,effortIfSet:true,
+    helperRefusal:'helper works with Claude Code only, not with provider opencode',
+    ownModel:{list:'; run `opencode models` to list them',names:'; run `opencode models` to list opencode names',one:'an opencode',xhigh:true,
+      pattern:/^[\w.-]+\/[\w.:@\/-]+$/}},
   codex:{run:runCodex,agent:['codex'],ext:'.jsonl',context:false,output:true,cost:false,effort:true,contextNote:' (codex reports no context size)',
     helperRefusal:'helper works with Claude Code only, not with provider codex',
     ownModel:{list:'',names:'',one:'a codex',xhigh:true}},

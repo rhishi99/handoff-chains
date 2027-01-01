@@ -35,6 +35,7 @@ export function loadConfig(folder){
     if(raw.model===undefined)fail('provider '+c.provider+' needs a model'+own.list);
     if(!own.xhigh&&/xhigh/i.test(c.model))fail('model must not be an xhigh one with provider '+c.provider);
     if(CLAUDE_ALIAS.test(c.model))fail('model '+c.model+' is a Claude Code name'+own.names);
+    if(own.pattern&&!own.pattern.test(c.model))fail('model '+c.model+' must look like provider/model'+own.list);
     c.agent=raw.agent??[...provider.agent];
   }
   c.helper??=provider.helper??false;
@@ -52,8 +53,10 @@ export function loadConfig(folder){
       if(typeof v!=='string'||!/^[A-Za-z0-9][\w.:\/-]*$/.test(v))fail('routes.'+name+'.'+k+' must be text');
     }
     if(own&&(!own.xhigh&&/xhigh/i.test(r.model??'')||CLAUDE_ALIAS.test(r.model??'')))fail('routes.'+name+'.model is not an allowed '+c.provider+' model');
+    if(own?.pattern&&r.model!==undefined&&!own.pattern.test(r.model))fail('routes.'+name+'.model must look like provider/model');
   }
-  c.routes=Object.fromEntries(Object.entries({...ROUTES,...c.routes}).map(([name,r])=>[name,{model:c.model,effort:c.effort,...provider.routes?.[name],...r}]));
+  const effort=provider.effortIfSet&&raw.effort===undefined?undefined:c.effort;
+  c.routes=Object.fromEntries(Object.entries({...ROUTES,...c.routes}).map(([name,r])=>[name,{model:c.model,effort,...provider.routes?.[name],...r}]));
   if(c.base!==undefined&&(typeof c.base!=='string'||!c.base||c.base.startsWith('-')))fail('base must be a branch or commit');
   if(['main','master'].includes(c.branch))fail('branch must not be '+c.branch+'; a chain works on its own branch');
   if(c.push!==false&&(typeof c.push!=='string'||!/^[\w][\w.\/-]*$/.test(c.push)))fail('push must be false or the name of a remote, such as origin');
@@ -98,6 +101,7 @@ export function parseBrief(name,text,config){
   const own=PROVIDERS[config.provider].ownModel;
   if(own&&!own.xhigh&&/xhigh/i.test(head.Model??''))throw new Error(name+': Model must not be an xhigh one with provider '+config.provider);
   if(own&&CLAUDE_ALIAS.test(head.Model??''))throw new Error(name+': Model is a Claude Code name, not '+own.one+' one');
+  if(own?.pattern&&head.Model!==undefined&&!own.pattern.test(head.Model))throw new Error(name+': Model must look like provider/model');
   if(head.Allowed!==undefined){if(!head.Allowed)throw new Error(name+': Allowed is empty');regex(head.Allowed,name+': Allowed')}
   const route=head.Route??'code';
   if(route==='review'||!Object.hasOwn(config.routes,route))throw new Error(name+': unknown Route '+route+'; use one of '+Object.keys(config.routes).filter(r=>r!=='review').join(', '));

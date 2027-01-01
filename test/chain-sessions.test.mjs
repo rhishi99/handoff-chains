@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex} from '../test-support/chain-setup.mjs';
+import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex,fakeOpenCode} from '../test-support/chain-setup.mjs';
 import {summary} from '../src/chain/report.js';
 import {loadConfig} from '../src/chain/briefs.js';
 
@@ -173,4 +173,47 @@ test('codex needs its own model, may use xhigh, and has no helper or spending ca
   await assert.rejects(setup(t,[],{...codex,briefs:{'01-a':'Commit: x\nModel: sonnet\n\nDo it.\n'}}).run(),/not a codex one/);
   const config=loadConfig(setup(t,[],{program:fakeCodex,config:'provider: codex\nmodel: gpt-xhigh\neffort: xhigh\n'}).folder);
   assert.equal(config.routes.code.model,'gpt-xhigh');assert.equal(config.routes.light.effort,'xhigh');assert.equal(config.helper,false);
+});
+
+const opencode={program:fakeOpenCode,config:'provider: opencode\nmodel: test/model-1\n'};
+const args=(x,n)=>JSON.parse(fs.readFileSync(path.join(x.play,'args-'+n+'.json'),'utf8'));
+const run=['run','--pure','--auto','--model','test/model-1','--format','json'];
+
+test('opencode gets the prompt on standard input and reports context and output; effort is passed only when set',async t=>{
+  const x=setup(t,[{write:{'a.txt':'a\n'}},PASS],opencode);
+  const s=await x.run();
+  assert.equal(s.steps['01-a'].status,'landed');assert.match(x.prompt(0),/# Your task[\s\S]*Create a\.txt/);
+  assert.deepEqual(args(x,0),run);assert.deepEqual(args(x,1),run);
+  assert.equal(s.steps['01-a'].peak,3005);assert.equal(s.steps['01-a'].output,440);
+  assert.equal(summary(s).costUsd,null);assert.match(x.report(),/Largest context: 3k tokens \(new session at 130k\)/);
+  const y=setup(t,[{write:{'a.txt':'a\n'}},PASS],{...opencode,config:opencode.config+'routes: {review: {effort: high}}\n'});
+  await y.run();
+  assert.deepEqual(args(y,0),run);assert.deepEqual(args(y,1),[...run,'--variant','high']);
+  const z=setup(t,[{write:{'a.txt':'a\n'}},PASS],{...opencode,config:opencode.config+'effort: medium\n'});
+  await z.run();
+  assert.deepEqual(args(z,0),[...run,'--variant','medium']);
+});
+
+test('a full opencode session is ended after a tool step and a fresh one continues',async t=>{
+  const x=setup(t,[{write:{'a.txt':'half\n'},context:131000,hang:true},{write:{'a.txt':'whole\n'}},PASS],opencode);
+  const s=await x.run();
+  assert.equal(s.steps['01-a'].status,'landed');assert.equal(s.steps['01-a'].sessions,3);assert.equal(s.steps['01-a'].peak,132005);
+  assert.match(x.prompt(1),/# Continue/);assert.equal(git(x.wt,'show','HEAD:a.txt'),'whole');
+});
+
+test('an opencode error event fails a session that exits 0, and is a usage limit only by that error',async t=>{
+  const c=clock(t),x=setup(t,[{fail:'Rate limit exceeded'},{write:{'a.txt':'a\n'}},PASS],opencode);
+  const s=await x.run({sleep:c.sleep,poll:600000});
+  assert.equal(s.status,'complete');assert.equal(s.limits.length,1);
+  const y=setup(t,Array(3).fill({fail:'stream broke',output:'429 rate limit quota'}),opencode);
+  const failed=await y.run({sleep:c.sleep,poll:600000}).catch(e=>e);
+  assert.equal(failed.status,'agent-failed');assert.match(failed.message,/stream broke/);
+});
+
+test('opencode needs a provider/model name and has no helper or spending cap',async t=>{
+  const base={program:fakeOpenCode};
+  for(const [config,message] of [['',/opencode needs a model/],['model: opus\n',/Claude Code name/],['model: gpt-test\n',/provider\/model/],
+    ['model: test/m\nroutes: {ui: {model: bare}}\n',/routes\.ui\.model must look like/],['model: test/m\nhelper: x\n',/helper .*opencode/],['model: test/m\nspendCap: 5\n',/opencode does not report/]])
+    await assert.rejects(setup(t,[],{...base,config:'provider: opencode\n'+config}).run(),message);
+  await assert.rejects(setup(t,[],{...opencode,briefs:{'01-a':'Commit: x\nModel: bare\n\nDo it.\n'}}).run(),/provider\/model/);
 });
