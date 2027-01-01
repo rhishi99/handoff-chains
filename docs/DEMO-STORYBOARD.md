@@ -1,3 +1,5 @@
+This is a record of the earlier 0.1 site and demo.
+
 # Demo plan — Handoff Chains
 
 **Target:** 24–35 seconds, 16:9, silent, captions and actual CLI output. No music or voiceover. Use a disposable example project with fake data.
