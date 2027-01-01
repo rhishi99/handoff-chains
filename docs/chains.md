@@ -13,6 +13,8 @@ handoff-chains stop chains/night
 
 The report is `chains/night/logs/REPORT.md`. Run the same command again to continue after a stop, a restart or a crash.
 
+See [examples/chain/README.md](../examples/chain/README.md) for a small chain folder you can copy.
+
 ## A brief
 
 `01-delivery-fee.md`. Headers come first and end at the first blank line.
