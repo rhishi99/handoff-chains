@@ -40,3 +40,9 @@ test('the copilot npm shim becomes Node and the loader beside it',windows,t=>{
   assert.deepEqual(resolveInvocation('copilot',['--model','auto'],{env:{PATH:dir}}),{command:process.execPath,args:[path.join(dir,loader),'--model','auto']});
   assert.throws(()=>resolveInvocation('copilot',[],{env:{PATH:folder(t,'copilot.cmd')}}),/Cannot resolve copilot/);
 });
+
+test('the gemini npm shim becomes Node and its bundle',windows,t=>{
+  const bundle=path.join('node_modules','@google','gemini-cli','bundle','gemini.js'),dir=folder(t,'gemini.cmd',bundle);
+  assert.deepEqual(resolveInvocation('gemini',['--yolo'],{env:{PATH:dir}}),{command:process.execPath,args:[path.join(dir,bundle),'--yolo']});
+  assert.throws(()=>resolveInvocation('gemini',[],{env:{PATH:folder(t,'gemini.cmd')}}),/Cannot resolve gemini/);
+});

@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex,fakeCopilot,fakeOpenCode} from '../test-support/chain-setup.mjs';
+import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex,fakeCopilot,fakeGemini,fakeOpenCode} from '../test-support/chain-setup.mjs';
 import {summary} from '../src/chain/report.js';
 import {loadConfig} from '../src/chain/briefs.js';
 
@@ -280,4 +280,64 @@ test('copilot has a default model and no Claude names, helper or spending cap',a
   for(const [extra,message] of [['model: opus\n',/Claude Code name/],['helper: x\n',/helper .*copilot/],['spendCap: 5\n',/copilot does not report/]])
     await assert.rejects(setup(t,[],{...copilot,config:copilot.config+extra}).run(),message);
   await assert.rejects(setup(t,[],{...copilot,briefs:{'01-a':'Commit: x\nModel: haiku\n\nDo it.\n'}}).run(),/not a copilot one/);
+});
+
+const gemini={program:fakeGemini,config:'provider: gemini\nmodel: gemini-test\n'};
+
+test('gemini gets the prompt on standard input; deltas are joined and only output tokens are known',async t=>{
+  const x=setup(t,[{write:{'a.txt':'a\n'}},PASS],gemini);
+  const s=await x.run();
+  assert.equal(s.steps['01-a'].status,'landed');assert.equal(s.steps['01-a'].note,'');
+  assert.match(x.prompt(0),/# Your task[\s\S]*Create a\.txt/);
+  assert.deepEqual(args(x,0),['--yolo','--skip-trust','--output-format','stream-json','--model','gemini-test']);
+  assert.equal(s.steps['01-a'].peak,null);assert.equal(s.steps['01-a'].output,4);
+  assert.equal(summary(s).costUsd,null);
+  assert.match(x.report(),/Largest context: unknown \(gemini reports no context size\)/);
+});
+
+test('a gemini session without a success result, exit 0 or an answer is not done',async t=>{
+  for(const bad of [{status:'error'},{exitCode:1},{answer:''}]){
+    const c=clock(t),x=setup(t,[{write:{'a.txt':'a\n'}},...Array(3).fill({...PASS,...bad})],gemini);
+    await x.run({sleep:c.sleep,poll:600000}).catch(e=>e);
+    assert.match(fs.readFileSync(path.join(x.folder,'logs/chain.log'),'utf8'),/01-a review: error/,JSON.stringify(bad));
+  }
+});
+
+test('a failed gemini session is a usage limit only by its error or stderr',async t=>{
+  for(const first of [{fail:'You have exhausted your daily quota on this model.'},{fail:'slow down',type:'RESOURCE_EXHAUSTED'},{fail:'broke',stderr:'429 Too Many Requests'}]){
+    const c=clock(t),x=setup(t,[first,{write:{'a.txt':'a\n'}},PASS],gemini);
+    const s=await x.run({sleep:c.sleep,poll:600000});
+    assert.equal(s.status,'complete');assert.equal(s.limits.length,1,JSON.stringify(first));
+  }
+  const c=clock(t),y=setup(t,Array(3).fill({fail:'stream broke',output:'429 quota',warning:'RESOURCE_EXHAUSTED, retrying'}),gemini);
+  const failed=await y.run({sleep:c.sleep,poll:600000}).catch(e=>e);
+  assert.equal(failed.status,'agent-failed');assert.match(failed.message,/stream broke/);
+});
+
+test('a signed-out gemini says how to sign in and is never a usage limit',async t=>{
+  const c=clock(t),x=setup(t,Array(3).fill({signedOut:'quota'}),gemini);
+  const failed=await x.run({sleep:c.sleep,poll:600000}).catch(e=>e);
+  assert.equal(failed.status,'agent-failed');
+  assert.match(failed.message,/Gemini CLI is not signed in; run gemini once and sign in/);
+});
+
+test('gemini sessions get API keys only when env lists them',async t=>{
+  const keys=['GEMINI_API_KEY','GOOGLE_API_KEY'],before={...process.env};
+  for(const k of keys)process.env[k]='dummy';
+  t.after(()=>{for(const k of keys)if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k]});
+  for(const [extra,want] of [['',undefined],['env: [GEMINI_API_KEY, GOOGLE_API_KEY]\n','dummy']]){
+    const x=setup(t,[{write:{'a.txt':'a\n'}},PASS],{...gemini,config:gemini.config+extra});
+    await x.run();
+    for(const n of [0,1]){
+      const env=JSON.parse(fs.readFileSync(path.join(x.play,'env-'+n+'.json'),'utf8'));
+      for(const k of keys)assert.equal(env[k],want,k);
+    }
+  }
+});
+
+test('gemini needs its own model and has no effort, helper or spending cap',async t=>{
+  for(const [config,message] of [['provider: gemini\n',/gemini needs a model/],['provider: gemini\nmodel: opus\n',/Claude Code name/],
+    ['provider: gemini\nmodel: gemini-test\nhelper: x\n',/helper .*gemini/],['provider: gemini\nmodel: gemini-test\nspendCap: 5\n',/gemini does not report/]])
+    await assert.rejects(setup(t,[],{program:fakeGemini,config}).run(),message);
+  await assert.rejects(setup(t,[],{...gemini,briefs:{'01-a':'Commit: x\nModel: sonnet\n\nDo it.\n'}}).run(),/not a gemini one/);
 });

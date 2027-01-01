@@ -20,7 +20,8 @@ export function resolveTrustedNative(command,env=process.env){
   throw Error('Native executable '+command+' not found in absolute PATH entries; use an explicit executable or Node script');
 }
 // Agents installed with npm: the Node script behind each command shim, beside it.
-const NPM_AGENTS={codex:['node_modules','@openai','codex','bin','codex.js'],copilot:['node_modules','@github','copilot','npm-loader.js']};
+const NPM_AGENTS={codex:['node_modules','@openai','codex','bin','codex.js'],copilot:['node_modules','@github','copilot','npm-loader.js'],
+  gemini:['node_modules','@google','gemini-cli','bundle','gemini.js']};
 /** Resolve only official known Windows npm shims. Never run a command shell. */
 export function resolveInvocation(command,args,{cwd=process.cwd(),env=process.env}={}){
   if(process.platform!=='win32')return {command,args};

@@ -10,6 +10,7 @@ export const fake=fileURLToPath(new URL('./fake-claude.mjs',import.meta.url));
 export const fakeAgy=fileURLToPath(new URL('./fake-agy.mjs',import.meta.url));
 export const fakeCodex=fileURLToPath(new URL('./fake-codex.mjs',import.meta.url));
 export const fakeCopilot=fileURLToPath(new URL('./fake-copilot.mjs',import.meta.url));
+export const fakeGemini=fileURLToPath(new URL('./fake-gemini.mjs',import.meta.url));
 export const fakeOpenCode=fileURLToPath(new URL('./fake-opencode.mjs',import.meta.url));
 export const bin=fileURLToPath(new URL('../bin/handoff-chains.js',import.meta.url));
 // Without inherited config: a chain running these tests switches off pushing, also to the throwaway remotes made here.
