@@ -1,3 +1,5 @@
+This is a record of the earlier 0.1 site and demo.
+
 # Verification record
 
 - Parsed the site HTML. All local src, href, poster and fragment URLs resolve. IDs are unique; there is one H1; the page declares language.

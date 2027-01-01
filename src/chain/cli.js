@@ -9,7 +9,7 @@ import {reportText,summary} from './report.js';
 
 export const chainUsage=`Chains (a folder of briefs):
   handoff-chains init <folder>
-  handoff-chains check <folder>
+  handoff-chains check <folder> [--repo <path>]
   handoff-chains run <folder> --allow-agent [--until 08:00] [--worktree <path>] [--repo <path>] [--detach] [--json]
   handoff-chains status <folder> [--json]
   handoff-chains stop <folder>
@@ -25,7 +25,7 @@ export function isChainCommand([cmd,...rest]){
 
 export async function chainCommand(raw){
   const [cmd,...rest]=raw,flags={},pos=[];
-  const allowed=cmd==='run'?['--allow-agent','--detach','--json','--until','--worktree','--repo']:cmd==='status'?['--json']:[];
+  const allowed=cmd==='run'?['--allow-agent','--detach','--json','--until','--worktree','--repo']:cmd==='check'?['--repo']:cmd==='status'?['--json']:[];
   for(let i=0;i<rest.length;i++){
     const x=rest[i];
     if(!x.startsWith('-')){pos.push(x);continue}
@@ -38,7 +38,7 @@ export async function chainCommand(raw){
   if(cmd==='init'){initFolder(folder);console.log('Created '+folder+'\nWrite one brief per task (rename 01-example.md.txt to 01-example.md to start), then: handoff-chains check '+pos[0]);return}
   if(cmd==='check'){
     const config=loadConfig(folder),{briefs,errors}=readBriefs(folder,config);
-    if(config.push)try{pushUrls(folder,config.push)}catch(e){errors.push(e.message)}
+    if(config.push)try{pushUrls(path.resolve(flags.repo??folder),config.push)}catch(e){errors.push(e.message)}
     for(const b of briefs)console.log('ok   '+b.name+'  '+b.commit);
     for(const e of errors)console.log('BAD  '+e);
     if(errors.length||!briefs.length)process.exitCode=1;

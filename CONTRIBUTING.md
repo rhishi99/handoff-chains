@@ -3,7 +3,7 @@
 Handoff Chains welcomes small, reviewable improvements. It is a provider-neutral
 local workflow engine and not a hosted agent service.
 
-1. Read `AGENTS.md`, README and the [architecture](docs/architecture.md).
+1. Read `AGENTS.md`, `README.md`, [docs/chains.md](docs/chains.md) and [docs/architecture.md](docs/architecture.md).
 2. Inspect branch/dirty work before changes; prefer a separate worktree.
 3. Reproduce a problem with a synthetic, non-sensitive fixture.
 4. Add targeted tests for changes in state transitions, process lifecycle,
@@ -16,5 +16,5 @@ local workflow engine and not a hosted agent service.
    a suitable experiment.
 
 Do not include private source code, customer material, keys, model
-weights, real conversations, or provider logs with secrets. The new code
-is MIT; contributions must be compatible with that license.
+weights, real conversations, or provider logs with secrets. This repository
+is MIT-licensed; contributions must be compatible with that license.

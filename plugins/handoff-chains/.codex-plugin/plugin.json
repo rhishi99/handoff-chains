@@ -1,6 +1,6 @@
 {
   "name": "handoff-chains",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Define and inspect local task-chain workflows for coding agents.",
   "author": {"name": "rhishi99"},
   "license": "MIT",

@@ -1,0 +1,15 @@
+version: 1
+provider: claude
+model: sonnet
+effort: medium
+# Skip review and new-test checks only on Route: light.
+review: true
+requireTests: true
+# Keep all branches local.
+push: false
+# Map the Tests header to your test command.
+tests:
+  Tests: {run: [node, --test]}
+# Short checks run before each commit; slow suites run once in final.
+# checks: [[npm, run, lint]]
+# final: [[npm, test]]

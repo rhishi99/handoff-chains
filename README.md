@@ -38,7 +38,7 @@ chains side by side. Work that passes your checks becomes commits on a separate 
    ```
 
    Watch progress with `handoff-chains status chains/night` or stop early with `handoff-chains stop chains/night`.
-   Run the same `run` command again to continue after a stop, restart or crash.
+   Run the same `run` command again to continue after a stop, restart or crash (remove `chains/night/STOP` first if you ran `stop`).
 
 3. **Review the branch.**
 
@@ -55,7 +55,7 @@ npm test
 npm link
 ```
 
-Without a global link, replace `handoff-chains` with `npm run start --`.
+Without a global link, run `node <checkout>/bin/handoff-chains.js` from your repository. From this checkout, pass `<path>/chains/night` to `npm run start --` (`--repo <path>` is only for `check` and `run`).
 
 ## What happens to each task
 
