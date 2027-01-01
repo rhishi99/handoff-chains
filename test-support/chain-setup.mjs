@@ -26,7 +26,7 @@ export function setup(t,script,{briefs={'01-a':brief()},config='',program=fake}=
   fs.writeFileSync(path.join(repo,'check.cjs'),"const fs=require('fs');fs.writeFileSync('stray.log','x');for(const f of fs.readdirSync('.'))if(f.endsWith('.txt')&&fs.readFileSync(f,'utf8').includes('BROKEN')){console.error('found broken text');process.exit(1)}\n");
   git(repo,'add','-A');git(repo,'commit','-q','-m','start');
   fs.writeFileSync(path.join(play,'script.json'),JSON.stringify(script));
-  fs.writeFileSync(path.join(folder,'chain.yaml'),`agent: [node, ${JSON.stringify(program)}, ${JSON.stringify(play)}]\nchecks: [[node, check.cjs]]\n${/^review:/m.test(config)?'':'review: true\n'}${config}`);
+  fs.writeFileSync(path.join(folder,'chain.yaml'),`agent: [node, ${JSON.stringify(program)}, ${JSON.stringify(play)}]\nchecks: [[node, check.cjs]]\n${/^requireTests:/m.test(config)?'':'requireTests: false\n'}${config}`);
   for(const [k,v] of Object.entries(briefs))fs.writeFileSync(path.join(folder,k+'.md'),v);
   const wt=path.join(root,'wt'),slept=[];
   return {root,repo,folder,play,wt,remote,slept,prompt:n=>fs.readFileSync(path.join(play,'prompt-'+n+'.txt'),'utf8'),

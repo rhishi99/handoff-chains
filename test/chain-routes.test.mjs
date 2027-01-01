@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {setup,git,brief,PASS,FIX,fakeAgy} from '../test-support/chain-setup.mjs';
+import {loadConfig,readBriefs} from '../src/chain/briefs.js';
 
 const args=(x,n)=>JSON.parse(fs.readFileSync(path.join(x.play,'args-'+n+'.json'),'utf8'));
 const opt=(a,name)=>a[a.indexOf(name)+1];
@@ -68,4 +69,22 @@ test('bad routes, helpers and headers are refused before anything runs',async t=
   for(const [lines,message] of [['Route: nope',/unknown Route nope; use one of code, ui, light/],['Route: review',/unknown Route review/],['Review: maybe',/yes or no/]])
     await assert.rejects(setup(t,[],{briefs:{'01-a':head('a',lines)}}).run(),message);
   await assert.rejects(setup(t,[],{program:fakeAgy,config:'provider: agy\nmodel: gemini-test\nroutes: {ui: {model: opus}}\n'}).run(),/allowed agy model/);
+});
+
+test('review and a new test are on by default; light skips both, and each can be turned off',async t=>{
+  const only=(text,config='')=>{const x=setup(t,[],{config,briefs:{'01-a':text}}),f=path.join(x.folder,'chain.yaml');
+    fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('requireTests: false\n',''));
+    const {review,requireTests}=readBriefs(x.folder,loadConfig(x.folder)).briefs[0];return [review,requireTests]};
+  assert.deepEqual(only(head('a','Route: code')),[true,true]);
+  assert.deepEqual(only(head('a','Route: light')),[false,false]);
+  assert.deepEqual(only(head('a','Route: light\nReview: yes')),[true,false]);
+  assert.deepEqual(only(head('a','Review: no')),[false,true]);
+  assert.deepEqual(only(brief(),'review: false\n'),[false,true]);
+});
+
+test('work without a test is sent back once, and a light brief lands without one',async t=>{
+  const x=setup(t,[{write:{'a.txt':'a\n'}},{write:{'test/a.txt':'t\n'}},PASS,{write:{'b.txt':'b\n'}}],{config:'requireTests: true\n',
+    briefs:{'01-a':brief(),'02-b':head('b','Route: light')}}),s=await x.run();
+  assert.match(x.prompt(1),/No test was added or changed/);assert.equal(s.steps['01-a'].status,'landed');
+  assert.equal(s.steps['02-b'].status,'landed');assert.equal(x.calls(),4);
 });

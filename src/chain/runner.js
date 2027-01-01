@@ -229,7 +229,7 @@ class Chain{
     if(deleted.length)return {reason:'Test files were deleted, restore them: '+deleted.join(' ')};
     const outside=brief.allowed?changed.filter(f=>!new RegExp(brief.allowed).test(f)):[];
     if(outside.length)return {reason:'Files outside the task, restore or remove them: '+outside.join(' ')};
-    if(c.requireTests&&!changed.some(f=>isTest.test(f)))return {reason:'No test was added or changed.'};
+    if(brief.requireTests&&!changed.some(f=>isTest.test(f)))return {reason:'No test was added or changed.'};
     const jobs=Object.entries(c.tests).map(([key,t])=>{
       const prefix=t.cwd==='.'?'':t.cwd+'/',match=t.match&&new RegExp(t.match);
       const found=match?changed.filter(f=>f.startsWith(prefix)&&match.test(f)&&fs.existsSync(path.join(this.tree.root,f))).map(f=>f.slice(prefix.length)):[];

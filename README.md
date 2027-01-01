@@ -6,7 +6,7 @@ Sort your backlog yourself or with Opus, and write one short file per task. Each
 kind of work: Sonnet for code and UI, Haiku for small jobs, test runs and long files. Tasks run one after another, or as several
 chains side by side. Work that passes your checks becomes commits on a separate branch. What fails is set aside for you.
 
-![Task files go one at a time through a new Claude Code session, your tests and, if you ask for it, a review. Passing work lands on one branch, failing work is set aside.](assets/how-it-works.svg)
+![Task files go one at a time through a new Claude Code session, your tests and a review. Passing work lands on one branch, failing work is set aside.](assets/how-it-works.svg)
 
 ## Use it in three steps
 
@@ -60,8 +60,9 @@ Without a global link, replace `handoff-chains` with `npm run start --`.
 ## What happens to each task
 
 1. A fresh session does the work in the chain's own Git worktree and branch.
-2. The runner checks the change: something changed, only `Allowed` files were touched, no tests were deleted, and the tests named in the brief pass.
-3. If the brief says `Review: yes`, a second fresh session reviews the diff without edit tools.
+2. The runner checks the change: something changed, only `Allowed` files were touched, a test was added or changed, no tests were deleted, and the tests named in the brief pass.
+3. A second fresh session reviews the diff without edit tools.
+   Review and the new-test rule are on by default and skipped for `Route: light`. Turn them off with `Review: no` in a brief, or `review: false` and `requireTests: false` in `chain.yaml`.
 4. Your `checks` run once, just before the commit. Commands in `final` run once, after the last task.
 5. A failed check or review gets one repair try. If the repair breaks something, the version before it is used if it passes.
 6. Passing work is committed. Failing work is saved on a `parked/...` branch and gets one more pass at the end.
@@ -75,7 +76,7 @@ Without a global link, replace `handoff-chains` with `npm run start --`.
 | UI and UX | Sonnet, high effort | `Route: ui` |
 | Small edits | Haiku | `Route: light` |
 | Read long files, run tests, summarize | Haiku helper | Each session can call it when needed |
-| Review | Sonnet | Only with `Review: yes` |
+| Review | Sonnet | On by default; `Review: no` or `Route: light` skips it |
 
 Change any of these under `routes` and `helper` in `chain.yaml`. Nothing switches model by itself.
 

@@ -6,8 +6,8 @@ import YAML from 'yaml';
 import {git} from './worktree.js';
 
 const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
-const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:false,startup:'light',routes:{},
-  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[],push:false,spendCap:false};
+const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:true,startup:'light',routes:{},
+  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:true,env:[],push:false,spendCap:false};
 const known=new Set([...Object.keys(defaults),'branch','base','helper']);
 const HEADERS=['Commit','Allowed','Model','Route','Review'];
 // What a route leaves out comes from the chain's own model and effort. agy has no default model names.
@@ -103,7 +103,7 @@ export function parseBrief(name,text,config){
     tests[key]=(head[key]??'').split(/\s+/).filter(Boolean);
     for(const p of tests[key])if(!/^[^-][^\s"'`]*$/.test(p)||!/[./]/.test(p))throw new Error(name+': '+key+' must list test files, found "'+p+'"');
   }
-  return {name,text,commit:head.Commit,allowed:head.Allowed,route,model:head.Model??config.routes[route].model,effort:config.routes[route].effort,review:head.Review?head.Review==='yes':config.review,tests,hash:createHash('sha256').update(text).digest('hex')};
+  return {name,text,commit:head.Commit,allowed:head.Allowed,route,model:head.Model??config.routes[route].model,effort:config.routes[route].effort,review:head.Review?head.Review==='yes':config.review&&route!=='light',requireTests:config.requireTests&&route!=='light',tests,hash:createHash('sha256').update(text).digest('hex')};
 }
 
 export function readBriefs(folder,config){
@@ -151,8 +151,11 @@ effort: medium
 #   review: {model: opus}
 # A cheaper model that reads long files and runs tests for the main session, and answers briefly. false turns it off.
 # helper: haiku
-# Reviews are on demand: put "Review: yes" in a brief, or set this to true for every brief.
-review: false
+# A second session reviews every brief, except those with "Route: light". It costs one more session per task.
+# "Review: no" or "Review: yes" in a brief overrides this. false turns reviews off.
+review: true
+# Refuse a change that adds or changes no test, except with "Route: light". Use false if the project has no tests.
+requireTests: true
 # Start a fresh session when one reaches this many tokens of context.
 handoffAt: 130000
 # Pause the chain when its sessions have cost this many US dollars, counted at API list prices. false means no cap.

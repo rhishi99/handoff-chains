@@ -33,7 +33,7 @@ test('two chains in one repository run at the same time',async t=>{
   const x=setup(t,[{write:{'a.txt':'a\n'}},PASS]),play=path.join(x.root,'play2'),folder=path.join(x.root,'second');
   fs.mkdirSync(play);fs.mkdirSync(folder);
   fs.writeFileSync(path.join(play,'script.json'),JSON.stringify([{write:{'b.txt':'b\n'}},PASS]));
-  fs.writeFileSync(path.join(folder,'chain.yaml'),`agent: [node, ${JSON.stringify(fake)}, ${JSON.stringify(play)}]\n`);
+  fs.writeFileSync(path.join(folder,'chain.yaml'),`agent: [node, ${JSON.stringify(fake)}, ${JSON.stringify(play)}]\nrequireTests: false\n`);
   fs.writeFileSync(path.join(folder,'01-b.md'),brief('b'));
   const [a,b]=await Promise.all([x.run(),runChain(folder,{repo:x.repo,worktree:path.join(x.root,'wt2'),quiet:true})]);
   assert.equal(a.steps['01-a'].status,'landed');assert.equal(b.steps['01-b'].status,'landed');

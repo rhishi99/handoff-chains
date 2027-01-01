@@ -28,7 +28,7 @@ The cart total in src/cart/total.js leaves out the delivery fee. Add it, with te
 - `Commit` (required): the commit message.
 - `Allowed`: a pattern. A change to any other file is refused.
 - `Route`: the kind of work, which picks the model and effort. Default `code`. See [Routes](#routes).
-- `Review`: `yes` or `no`. Overrides `review` in `chain.yaml`.
+- `Review`: `yes` or `no`. Without it, every brief is reviewed except those with `Route: light`.
 - `Model`: overrides the route's model for this brief.
 - Test headers such as `Tests` are the ones you define in `chain.yaml`.
 
@@ -37,8 +37,8 @@ You can add briefs while the chain runs. A parked brief gets a new try after you
 ## What happens to each brief
 
 1. A fresh session does the work.
-2. The runner, not the agent, checks it: something changed, only allowed files, no deleted tests, the tests named in the brief pass.
-3. With `Review: yes`, a second fresh session reviews the change without edit tools.
+2. The runner, not the agent, checks it: something changed, only allowed files, no deleted tests, a test added or changed (not needed with `Route: light`), the tests named in the brief pass.
+3. A second fresh session reviews the change without edit tools, unless the brief has `Review: no` or `Route: light`.
 4. Your `checks` run on the version about to be committed, and never twice on the same version.
 5. A failed check or review gets one repair. If the repair breaks something, the runner goes back to the version before it, and uses that only if it passes your `checks`.
 6. The runner commits it, or parks the work on a `parked/...` branch and goes on. Parked briefs get one more pass at the end.
@@ -69,7 +69,7 @@ helper, and every route uses the chain's `model` until you set one.
 - Name the tests that matter in each brief. They run after every try.
 - Put slow suites in `final`. They then run once, after the last task. A failure there is reported, not repaired.
 - Use `checks` for short commands that every commit must pass.
-- Ask for a review only where a mistake would be costly.
+- A review costs one more session per task. Put `Review: no` in briefs where a mistake is cheap, or `review: false` in `chain.yaml`.
 - Put work that touches separate parts of the code in separate chains and run them side by side.
 
 ## Context stays small
@@ -141,11 +141,11 @@ checkout. They share your plan's usage limit, and they can still conflict when y
 | `startup` | `light` | `light` or `full`; see [Context stays small](#context-stays-small) (Claude Code only) |
 | `handoffAt` | `130000` | Context size that starts a fresh session (Claude Code only) |
 | `stepMinutes`, `reviewMinutes` | `25`, `12` | Time limit of one session |
-| `review` | `false` | Review every brief, not only those with `Review: yes` |
+| `review` | `true` | Review every brief except those with `Route: light`. `Review:` in a brief overrides it |
 | `setup` | none | Commands for a new worktree, such as `[[npm, ci]]` |
 | `tests` | none | Header name to `{run, cwd, match, minutes}` (`cwd` defaults to `.`, `minutes` to `10`) |
 | `checks`, `final` | none | Commands before each commit, and once at the end |
-| `requireTests` | `false` | Refuse a change without a test |
+| `requireTests` | `true` | Refuse a change that adds or changes no test, except with `Route: light` |
 | `testFiles` | common names | Pattern that says which files are tests |
 | `spendCap` | `false` | US dollars at which the chain pauses; see [Spending cap](#spending-cap) (Claude Code only) |
 | `push` | `false` | Remote to save the chain's branches to, such as `origin` |

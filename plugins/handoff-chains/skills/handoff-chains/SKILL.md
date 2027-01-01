@@ -29,7 +29,7 @@ Done when: the filter works together with the category filter, and an empty fiel
 - One result per brief, small enough for one session. Name the files, the expected behaviour and the edge cases.
 - `Route: code` for logic, `Route: ui` for screens and styling, `Route: light` for small edits. Use `Model:` only for an exception.
 - `Tests:` needs a matching entry under `tests` in `chain.yaml`. Name only the tests that prove this task.
-- `Review: yes` only for risky work: money, login, permissions, data changes, or anything hard to undo.
+- Every brief is reviewed and must add or change a test, except with `Route: light`. Use `Review: no` where a mistake is cheap. Keep the review for money, login, permissions, data changes, or anything hard to undo.
 - Put the full test suite and the build in `final`, so they run once. Keep `checks` short.
 - Tasks that build on each other go in one folder, in order. Independent parts of the code can go in separate folders and run at the same time. They share the usage limit, so start with two.
 
