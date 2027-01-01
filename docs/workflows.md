@@ -151,10 +151,8 @@ See [free model discovery](FREE-MODELS.md).
 
 ## Demos
 
-[24-second illustrative concept](../site/assets/demo.mp4) ·
 [28-second edited recap of real local-model test evidence](../site/assets/verified-demo.mp4).
-The second clip presents actual receipts and test output; neither is represented
-as a live terminal screen recording.
+It presents actual receipts and test output, not a live terminal screen recording.
 
 See the [site source](../site/index.html) and [proof page](../site/proof.html).
 The branding and workflow take inspiration from the existing, separate
