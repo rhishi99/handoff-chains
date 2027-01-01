@@ -7,7 +7,7 @@ import {git} from './worktree.js';
 
 const TEST_FILES='(^|/)(tests?|__tests__)/|[._-](test|spec)\\.[^/]+$|(^|/)test_[^/]+$';
 const defaults={version:1,provider:'claude',model:'sonnet',effort:'medium',agent:['claude'],handoffAt:130000,stepMinutes:25,reviewMinutes:12,review:false,startup:'light',routes:{},
-  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[],push:false};
+  setup:[],tests:{},checks:[],final:[],testFiles:TEST_FILES,requireTests:false,env:[],push:false,spendCap:false};
 const known=new Set([...Object.keys(defaults),'branch','base','helper']);
 const HEADERS=['Commit','Allowed','Model','Route','Review'];
 // What a route leaves out comes from the chain's own model and effort. agy has no default model names.
@@ -56,6 +56,8 @@ export function loadConfig(folder){
   if(c.push!==false&&(typeof c.push!=='string'||!/^[\w][\w.\/-]*$/.test(c.push)))fail('push must be false or the name of a remote, such as origin');
   if(!isArgv(c.agent))fail('agent must be a list, such as [claude]');
   if(!Number.isInteger(c.handoffAt)||c.handoffAt<30000)fail('handoffAt must be a whole number of tokens, 30000 or more');
+  if(c.spendCap!==false&&!(typeof c.spendCap==='number'&&c.spendCap>=.01&&c.spendCap<=100000))fail('spendCap must be false or an amount in US dollars, such as 10');
+  if(c.spendCap&&c.provider==='agy')fail('spendCap works with Claude Code only; agy does not report what a session costs');
   for(const k of ['stepMinutes','reviewMinutes'])if(!(typeof c[k]==='number'&&c[k]>0&&c[k]<=1440))fail(k+' must be between 0 and 1440');
   for(const k of ['review','requireTests'])if(typeof c[k]!=='boolean')fail(k+' must be true or false');
   for(const k of ['setup','checks','final'])if(!Array.isArray(c[k])||!c[k].every(isArgv))fail(k+' must be a list of commands, such as [[npm, test]]');
@@ -153,6 +155,8 @@ effort: medium
 review: false
 # Start a fresh session when one reaches this many tokens of context.
 handoffAt: 130000
+# Pause the chain when its sessions have cost this many US dollars, counted at API list prices. false means no cap.
+spendCap: false
 # After every task, save this chain's own branches to a remote, so a dead computer does not lose them.
 # Never the default branch, never forced. false keeps everything on this computer.
 push: ${remote||'false'}

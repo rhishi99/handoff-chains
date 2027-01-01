@@ -86,6 +86,7 @@ On one computer this cut the start from 21,700 to 11,500 tokens. Settings in the
 
 If a session reaches `handoffAt` (130,000 tokens by default), it stops after the current tool and a fresh session continues the same brief.
 On a usage limit, the chain waits until the reset time and continues (or stops if reset is after `--until`).
+With `spendCap: 10` in `chain.yaml`, the chain pauses when its sessions have cost 10 US dollars at API list prices. On a Claude plan that amount is not a bill.
 With `push: origin` in `chain.yaml`, the runner saves the chain's branch and `parked/...` branches after every task. `init` sets `push: origin` when that remote exists, or `push: false` otherwise.
 
 See [docs/chains.md](docs/chains.md) for all settings, handoff notes, and running several chains at once.

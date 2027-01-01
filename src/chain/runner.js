@@ -4,7 +4,7 @@ import path from 'node:path';
 import {runCommand} from '../adapter.js';
 import {atomicJson,lockRun,pidAlive} from '../state.js';
 import {loadConfig,readBriefs,promptFile,RULES,REVIEW} from './briefs.js';
-import {runAgent} from './agent.js';
+import {runAgent,ClaudeStream} from './agent.js';
 import {runAgy} from './agy.js';
 import {git,guardedEnvironment,openWorktree,Tree,NOTES} from './worktree.js';
 import {Pusher,pushUrls} from './push.js';
@@ -74,6 +74,21 @@ class Chain{
     if(error)this.say('push FAILED, the work is only on this computer: '+error);
     if(pushed.length||error)this.save();
   }
+  spend(name,{cost,estimated}){
+    const s=this.state,step=s.steps[name];
+    if(cost===null)return;
+    s.spent=(s.spent??0)+cost;if(estimated)s.spentEstimated=true;
+    if(step)step.cost=(step.cost??0)+cost;
+  }
+  /** Dollars left under the cap, or undefined without one. */
+  budget(){
+    const cap=this.config.spendCap;
+    if(!cap)return;
+    const left=cap-(this.state.spent??0);
+    if(left<.005)throw this.capped();
+    return left;
+  }
+  capped(){return new Pause('spend-cap','The spending cap of $'+this.config.spendCap+' was reached. Raise spendCap in chain.yaml and run again to continue')}
   left(){return this.until?this.until-Date.now():Infinity}
   stopping(){return this.signal?.aborted||fs.existsSync(path.join(this.folder,'STOP'))}
   check(margin=MINUTE){
@@ -97,6 +112,9 @@ class Chain{
     try{
       if(s.agentPid&&pidAlive(s.agentPid))throw new Error('Process '+s.agentPid+' from the earlier run may still be working in this worktree. End it, or remove agentPid from '+path.join(this.dir,'state.json')+' if it is something else');
       s.agentPid=null;
+      if(s.openLog){ // the earlier run ended during this session, before its cost was counted
+        const stream=new ClaudeStream(s.openLog.file,Infinity);stream.finish();this.spend(s.openLog.step,stream.cost());s.openLog=null;
+      }
       if(!this.recover()&&this.tree.dirty())throw new Error('The worktree has changes this chain did not make: '+this.tree.root);
       this.save();
       if(!s.setup){
@@ -161,13 +179,15 @@ class Chain{
     let errors=0,sessions=0,last='';
     for(;;){
       this.check();
+      const budget=this.budget();
       this.tree.clearNote(base);
       const agy=this.config.provider==='agy',before=this.tree.stage(base),log=path.join(this.dir,brief.name+'.'+String(++this.state.calls).padStart(3,'0')+'-'+label+(agy?'.log':'.jsonl'));
-      const r=await (agy?runAgy:runAgent)({argv:this.config.agent,...(readOnly?this.config.routes.review:{model:brief.model,effort:brief.effort}),startup:this.config.startup,helper:this.config.helper,prompt:prompt+(readOnly?last:carried(step.handoff)||last),cwd:this.tree.root,log,env:{...this.env,HANDOFF_LAYOUT:'default',HANDOFF_DIR:NOTES},readOnly,
+      if(!agy)this.state.openLog={file:log,step:brief.name};
+      const r=await (agy?runAgy:runAgent)({argv:this.config.agent,...(readOnly?this.config.routes.review:{model:brief.model,effort:brief.effort}),startup:this.config.startup,helper:this.config.helper,prompt:prompt+(readOnly?last:carried(step.handoff)||last),cwd:this.tree.root,log,env:{...this.env,HANDOFF_LAYOUT:'default',HANDOFF_DIR:NOTES},readOnly,budget,
         handoffAt:this.config.handoffAt,timeoutMs:Math.min(minutes*MINUTE,this.left()),shouldStop:()=>this.stopping(),
         onSpawn:pid=>{this.state.agentPid=pid;this.save()}});
-      this.state.agentPid=null;
-      step.sessions++;
+      this.state.agentPid=null;this.state.openLog=null;
+      step.sessions++;this.spend(brief.name,r);
       // null means unknown: agy reports no token counts.
       step.peak=r.peak===null||step.peak===null?null:Math.max(step.peak,r.peak);step.output=r.output===null||step.output===null?null:step.output+r.output;
       this.save();
@@ -181,6 +201,7 @@ class Chain{
       }
       this.tree.clearNote(base);
       if(r.kind==='stopped')throw new Pause('stopped','Stopped on request');
+      if(r.kind==='budget')throw this.capped();
       if(r.kind==='timeout'&&this.left()<=MINUTE)throw new Pause('time-up','The stop time was reached');
       if(r.kind==='done'||r.kind==='timeout')return r;
       if(r.kind==='handoff'){

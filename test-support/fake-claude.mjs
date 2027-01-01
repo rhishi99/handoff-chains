@@ -18,8 +18,9 @@ if(a.limit){
   if(a.limit.resetsAt)say({type:'rate_limit_event',rate_limit_info:{status:'rejected',resetsAt:a.limit.resetsAt}});
   say({type:'result',subtype:'success',is_error:true,result:a.limit.text});process.exit(1);
 }
+if(a.budget){turn('m1',40000,'working',true);say({type:'result',subtype:'error_max_budget_usd',is_error:true,total_cost_usd:a.cost,errors:['Reached maximum budget']});process.exit(1)}
 turn('m1',a.context??40000,a.notes??'working',true);
 say({type:'user',parent_tool_use_id:null,message:{content:[{type:'tool_result'}]}});
 if(a.hang)await new Promise(r=>setTimeout(r,60000));
 turn('m2',(a.context??40000)+500,a.answer??'done');
-say({type:'result',subtype:'success',is_error:false,result:a.answer??'done',usage:{output_tokens:20}});
+say({type:'result',subtype:'success',is_error:false,result:a.answer??'done',usage:{output_tokens:20},total_cost_usd:a.cost});

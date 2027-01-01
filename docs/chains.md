@@ -111,6 +111,17 @@ On a usage limit the chain waits until the reset time and continues; no brief is
 ends and the brief stays in the queue. API keys are not passed to sessions, so they use your signed-in plan. If extra paid usage
 starts, the session is ended and treated as a limit. Any other agent error is retried, then the chain pauses.
 
+## Spending cap
+
+With `spendCap: 10` in `chain.yaml`, the chain pauses when its sessions have cost 10 US dollars. It is off by default.
+
+- The amount is counted at API list prices, as Claude Code reports it. On a Claude plan it is not a bill; it only measures how much the chain used.
+- Each session may use only what is left. Claude Code checks this between turns, so the total can end slightly above the cap.
+- Spending is remembered between runs. To continue after a pause, raise `spendCap` and run the chain again. The unfinished brief stays in the queue and its work is kept.
+- A session that was ended early reports no cost. The runner then estimates it, on the high side. The report says when part of the total is an estimate.
+- The report shows the cost of each task, with or without a cap.
+- agy does not report costs, so `spendCap` is refused with `provider: agy`.
+
 ## Several chains at once
 
 Use one folder per chain. Each has its own branch (`chain/<folder>`) and worktree, so they do not touch each other or your
@@ -136,6 +147,7 @@ checkout. They share your plan's usage limit, and they can still conflict when y
 | `checks`, `final` | none | Commands before each commit, and once at the end |
 | `requireTests` | `false` | Refuse a change without a test |
 | `testFiles` | common names | Pattern that says which files are tests |
+| `spendCap` | `false` | US dollars at which the chain pauses; see [Spending cap](#spending-cap) (Claude Code only) |
 | `push` | `false` | Remote to save the chain's branches to, such as `origin` |
 | `env` | none | Names of extra environment variables to pass on |
 

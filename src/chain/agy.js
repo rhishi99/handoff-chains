@@ -22,5 +22,5 @@ export async function runAgy({argv,model,prompt,cwd,log,env,timeoutMs,shouldStop
   else if(done.reason==='timeout')kind='timeout';
   else if(done.reason?.startsWith('exit ')&&[LIMIT,AGY_LIMIT].some(p=>p.test(err+'\n'+answer.slice(-2000))))kind='limit';
   const message=err||answer||done.reason||'no output from the agent';
-  return {kind,answer,message:message.split('\n')[0].slice(0,300),notes:answer.slice(-4000),peak:null,output:null,resetsAt:undefined};
+  return {kind,answer,message:message.split('\n')[0].slice(0,300),notes:answer.slice(-4000),peak:null,output:null,cost:null,estimated:false,resetsAt:undefined};
 }
