@@ -52,7 +52,7 @@ export async function chainCommand(raw){
     if(!s)console.log(flags.json?JSON.stringify({status:'not-started'},null,2):'Not started');else console.log(flags.json?JSON.stringify(summary(s),null,2):reportText(s,loadConfig(folder)));
     return;
   }
-  if(!flags['allow-agent'])throw new Error('run starts the agent (Claude Code or agy) with permission checks off, and runs the commands in chain.yaml. Add --allow-agent if you trust this folder and repository');
+  if(!flags['allow-agent'])throw new Error('run starts the agent (claude, codex, opencode, copilot, gemini or agy) with permission checks off, and runs the commands in chain.yaml. Add --allow-agent if you trust this folder and repository');
   if(fs.existsSync(path.join(folder,'STOP')))throw new Error('Remove '+path.join(folder,'STOP')+' first');
   const until=flags.until?parseUntil(flags.until):undefined;
   if(flags.detach){

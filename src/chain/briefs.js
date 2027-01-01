@@ -153,7 +153,8 @@ export function initFolder(folder){
   let remote='';try{remote=git(folder,'remote').split(/\r?\n/).includes('origin')?'origin':''}catch{} // not in a repository yet
   const put=(f,t)=>{const p=path.join(folder,f);if(!fs.existsSync(p))fs.writeFileSync(p,t)};
   put('chain.yaml',`version: 1
-# provider: agy runs the Antigravity CLI instead of Claude Code; it needs an agy model name below.
+# provider: claude, codex, opencode, copilot, gemini or agy. Only claude takes helper and spendCap. For another one,
+# put its own model name below (copilot can do without: remove the model line).
 provider: claude
 model: sonnet
 effort: medium

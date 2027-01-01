@@ -1,7 +1,7 @@
 # Chains: a folder of briefs
 
 Write your backlog as short briefs, start the chain, and review the branch later. Each task gets a fresh Claude Code
-session, so one long conversation never builds up. `provider: agy` uses agy instead; see [Limits today](#limits-today).
+session, so one long conversation never builds up. `provider` picks another agent instead; see [Agents](#agents).
 
 ```sh
 handoff-chains init chains/night          # creates chain.yaml, _rules.md, _review.md and an example
@@ -63,8 +63,8 @@ routes:
 ```
 
 Each work session also gets a `helper` agent on Haiku that reads long files, runs tests and returns a short summary, so that
-output stays out of the main session. Set another model with `helper`, or `false` to turn it off. With `provider: agy` there is no
-helper, and every route uses the chain's `model` until you set one.
+output stays out of the main session. Set another model with `helper`, or `false` to turn it off. The helper works with Claude Code
+only. With any other provider, every route uses the chain's `model` until you set one, and the efforts in the table above do not apply.
 
 ## Speed
 
@@ -81,7 +81,7 @@ every turn. The project's own settings and instructions still load. Measured on 
 instead of 21,700. Set `startup: full` if your tasks need your personal setup, web access or skills.
 
 
-The runner reads the context size that Claude Code reports after every turn. When a session reaches `handoffAt` (130,000 tokens by
+The runner reads the context size that Claude Code or OpenCode reports during a session. The other agents report none (see [Agents](#agents)). When a session reaches `handoffAt` (130,000 tokens by
 default) the runner waits for the current tool to finish, ends the session, and starts a fresh one with the same brief, the
 work so far and the last notes. One more turn can go past the mark, so keep `handoffAt` well under the size you want to stay below.
 After four full sessions on one try, the brief is parked as too large. The report shows the largest context of each task.
@@ -122,7 +122,7 @@ With `spendCap: 10` in `chain.yaml`, the chain pauses when its sessions have cos
 - Spending is remembered between runs. To continue after a pause, raise `spendCap` and run the chain again. The unfinished brief stays in the queue and its work is kept.
 - A session that was ended early reports no cost. The runner then estimates it, on the high side. The report says when part of the total is an estimate.
 - The report shows the cost of each task, with or without a cap.
-- agy does not report costs, so `spendCap` is refused with `provider: agy`.
+- `spendCap` works with Claude Code only. The other agents report no cost, so it is refused with them.
 
 ## Several chains at once
 
@@ -135,13 +135,13 @@ checkout. They share your plan's usage limit, and they can still conflict when y
 |---|---|---|
 | `version` | `1` | Config format version (must be `1`) |
 | `branch`, `base` | `chain/<folder>`, `HEAD` | Branch to commit to, and where it starts |
-| `provider` | `claude` | `claude` or `agy` |
-| `agent` | `['claude']` or `['agy']` | Executable list for the selected provider |
-| `model`, `effort` | `sonnet`, `medium` | Passed to Claude Code; agy takes only `model`, with no default |
+| `provider` | `claude` | `claude`, `codex`, `opencode`, `copilot`, `gemini` or `agy`; see [Agents](#agents) |
+| `agent` | the provider's name, such as `['claude']` | Executable list for the selected provider |
+| `model`, `effort` | `sonnet`, `medium` | Defaults for Claude Code. Other agents differ; see [Agents](#agents) |
 | `routes` | see [Routes](#routes) | Model and effort for each kind of work |
 | `helper` | `haiku` | Model of the helper agent, or `false` (Claude Code only) |
 | `startup` | `light` | `light` or `full`; see [Context stays small](#context-stays-small) (Claude Code only) |
-| `handoffAt` | `130000` | Context size that starts a fresh session (Claude Code only) |
+| `handoffAt` | `130000` | Context size that starts a fresh session (Claude Code and OpenCode only) |
 | `stepMinutes`, `reviewMinutes` | `25`, `12` | Time limit of one session |
 | `review` | `true` | Review every brief except those with `Route: light`. `Review:` in a brief overrides it |
 | `setup` | none | Commands for a new worktree, such as `[[npm, ci]]` |
@@ -161,16 +161,30 @@ Sessions run with the agent's permission checks off, so nobody has to answer pro
 The chain works in its own worktree, refuses `main` and `master`, and switches off `git push` and the GitHub
 login for the processes it starts. Only the runner itself can push, and only if you set `push`. This guards against mistakes. It is not a sandbox: use it on code and briefs you trust.
 
+## Agents
+
+Set `provider` in `chain.yaml`. One chain uses one agent.
+
+| `provider` | Model rule | Context size known | Effort used | What is different |
+|---|---|---|---|---|
+| `claude` (Claude Code) | Default `sonnet` | Yes | Yes, default `medium` | The only one with `helper`, `spendCap` and `startup` |
+| `codex` (Codex CLI) | `model` required | No | Yes, default `medium` | Runs with approvals and sandbox off |
+| `opencode` (OpenCode) | `model` required, as `provider/model` (`opencode models`) | Yes | Only if you set it; passed as the model variant | Runs with `--pure` |
+| `copilot` (GitHub Copilot CLI) | Default `auto` | No | Only if you set it | Runs without its built-in GitHub server. The reviewer runs without its edit tools. Reports no token counts |
+| `gemini` (Gemini CLI) | `model` required | No | No | Tested only against a stand-in, not a live session. Run `gemini` once to sign in |
+| `agy` (Antigravity CLI) | `model` required (`agy models`), no `xhigh` names | No | No | Reports no token counts. Gets the prompt as a file in the chain's `logs` folder |
+
+For every agent except Claude Code:
+
+- Claude Code's short names, such as `sonnet`, are refused as model names.
+- `helper` and `spendCap` are refused: they work with Claude Code only.
+- Without a known context size, `handoffAt` is not used; `stepMinutes` and `reviewMinutes` limit a session.
+- A usage limit has no known reset time, so the chain tries again every 10 minutes. It never switches accounts.
+- The reviewer keeps its edit tools, except with Copilot. The runner undoes any change it makes in the worktree.
+
+Environment variables such as API keys are passed to a session only if you list their names under `env`. OpenCode needs this when
+it signs in with environment variables. Copilot uses its stored login, and gets `GH_TOKEN` only if you list it.
+
 ## Limits today
 
-Claude Code and agy only. Briefs run one at a time within a chain.
-
-With `provider: agy` in `chain.yaml`, sessions run the Antigravity CLI:
-
-- `model` is required (`agy models` lists them). A model name that contains `xhigh` is refused, and so are Claude
-  Code's short names such as `sonnet`.
-- agy reports no token counts. Context shows as unknown, `handoffAt` and `effort` are not used, so one try does not split across extra handoff sessions and only `stepMinutes`/`reviewMinutes` limit a session.
-- A failed call that mentions a quota or account error (429, quota, credit, exhausted, eligibility, or any usage-limit or overload message) is treated as a
-  usage limit with no known reset time: the chain tries again every 10 minutes. It never switches accounts.
-- The reviewer keeps its edit tools. The runner undoes any file it changes.
-- The full prompt is written to a file in the chain's `logs` folder, and agy is told to read it.
+Claude Code, Codex, OpenCode, Copilot, Gemini CLI and agy. Cursor is not supported. Briefs run one at a time within a chain.

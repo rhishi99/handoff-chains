@@ -20,7 +20,7 @@ Handoff Chains starts every task in a fresh session that sees only that task, th
 
 - **Windows, macOS and Linux** are supported.
 - **Node.js 22.13 or newer** and **Git**.
-- **Claude Code, signed in** with your Claude plan (`claude` then `/login`). API keys are not passed to sessions unless you list them under `env` in `chain.yaml`. Google's Antigravity CLI (`agy`) can run tasks instead; see [Using agy](#using-agy-instead-of-claude-code).
+- **Claude Code, signed in** with your Claude plan (`claude` then `/login`). API keys are not passed to sessions unless you list them under `env` in `chain.yaml`. Codex, OpenCode, GitHub Copilot, Gemini CLI or Antigravity (`agy`) can run tasks instead; see [Using another agent](#using-another-agent).
 
 ### 2. Install
 
@@ -110,7 +110,7 @@ If you see `unknown header Tests`, the `tests:` lines in `chain.yaml` are still 
 handoff-chains run chains/night --allow-agent
 ```
 
-`--allow-agent` confirms that you accept sessions running with Claude Code's permission prompts off. The command stays in your terminal until the chain finishes. See [Run options](#run-options) to stop by a time or run in the background.
+`--allow-agent` confirms that you accept sessions running with the agent's permission prompts off. The command stays in your terminal until the chain finishes. See [Run options](#run-options) to stop by a time or run in the background.
 
 Watch progress with `handoff-chains status chains/night`, or stop early with `handoff-chains stop chains/night`. Run the same `run` command again to continue after a stop, restart or crash (remove `chains/night/STOP` first if you ran `stop`).
 
@@ -212,10 +212,10 @@ That is why `--allow-agent` is required. This tool is not a sandbox: the file ch
 Each chain works in its own worktree, refuses `main` and `master`, does not pass API keys unless listed in `env`, and blocks `git push` and the GitHub login for processes it starts.
 Only the runner itself pushes, and only when `push` is set in `chain.yaml`. It never forces a push, and it refuses the remote's default branch and empty remotes.
 
-## Using agy instead of Claude Code
+## Using another agent
 
-Set `provider: agy` and an explicit `model` (from `agy models`) in `chain.yaml` to run the Antigravity CLI instead of Claude Code.
-agy reports no token counts, keeps edit tools during review (the runner undoes changes), and retries quota errors every 10 minutes; see [docs/chains.md](docs/chains.md#limits-today).
+Set `provider` in `chain.yaml` to `codex`, `opencode`, `copilot`, `gemini` or `agy`. Most also need a `model`.
+They differ in what they report and accept; see the [table of agents](docs/chains.md#agents).
 
 ## Troubleshooting
 

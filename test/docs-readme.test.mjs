@@ -7,6 +7,7 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {win32} from 'node:path';
 import {prepare} from '../tools/prepare-pages.mjs';
+import {PROVIDERS} from '../src/chain/providers.js';
 
 const root=fileURLToPath(new URL('..',import.meta.url));
 const read=rel=>readFileSync(join(root,rel),'utf8');
@@ -78,4 +79,27 @@ test('pages: an output folder on another Windows drive counts as outside the sou
   mkdirSync(join(dir,'site'));writeFileSync(join(dir,'site','index.html'),'<html></html>');
   assert.throws(()=>prepare({source:join(dir,'site'),output:join(dir,'site','out'),baseUrl:'https://example.com/',repository:'https://github.com/example/repo'}),/new directory/);
  }finally{rmSync(dir,{recursive:true,force:true})}
+});
+
+test('docs: every provider is in the agents table, the --allow-agent message and the chain.yaml template',()=>{
+ const section=read('docs/chains.md').split('## Agents')[1]??'';
+ const message=cli(['run','examples/chain']).stderr;
+ const dir=mkdtempSync(join(tmpdir(),'hc-agents-'));
+ try{
+  assert.equal(cli(['init',dir]).status,0);
+  const template=readFileSync(join(dir,'chain.yaml'),'utf8').split(/^provider: claude/m)[0];
+  for(const name of Object.keys(PROVIDERS)){
+   assert.ok(section.includes('| `'+name+'`'),name+' row in the table');
+   assert.match(message,new RegExp('\\b'+name+'\\b'),name+' in the message');
+   assert.match(template,new RegExp('\\b'+name+'\\b'),name+' in the template');
+  }
+ }finally{rmSync(dir,{recursive:true,force:true})}
+ assert.match(read('README.md'),/docs\/chains\.md#agents/);
+});
+
+test('docs: the Copilot reviewer is described as losing its edit tools, not as unable to write',()=>{
+ const chains=read('docs/chains.md'); // --deny-tool write leaves the shell allowed
+ assert.doesNotMatch(chains,/cannot write files/);
+ assert.match(chains,/^\| `copilot`.*The reviewer runs without its edit tools\./m);
+ assert.match(chains,/undoes any change it makes in the worktree/);
 });
