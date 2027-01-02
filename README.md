@@ -217,6 +217,12 @@ Only the runner itself pushes, and only when `push` is set in `chain.yaml`. It n
 Set `provider` in `chain.yaml` to `codex`, `opencode`, `copilot`, `gemini` or `agy`. Most also need a `model`.
 They differ in what they report and accept; see the [table of agents](docs/chains.md#agents).
 
+## Works with Handoff
+
+[Handoff](https://github.com/rhishi99/handoff) is our separate tool that saves notes between AI coding sessions. It is optional: Handoff Chains does not need it and never installs it.
+To use both with Claude Code, install the Handoff skill and set `startup: full` in `chain.yaml`. If a session ends early and left a note, the next session on the same brief continues from it.
+`startup: full` also loads your personal settings and plugins, so each session starts with more tokens. See [handoff notes](docs/chains.md#handoff-notes).
+
 ## Troubleshooting
 
 | Problem | What to do |
