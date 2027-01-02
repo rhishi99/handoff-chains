@@ -13,6 +13,7 @@ console.log('not a JSON line');
 say({type:'step_start',part:{messageID:'m1',type:'step-start'}});
 say({type:'tool_use',part:{type:'tool',tool:'edit',callID:'c1',state:{status:'completed',input:{},output:a.output??'ok'}}});
 finish('tool-calls',a.context??2000);
+if(a.log)console.error('timestamp=2027-01-01T19:04:04Z level=ERROR message="stream error" error.error="'+a.log+'"');
 if(a.hang)setInterval(()=>{},1000); // until the runner ends the session
 else if(a.fail)say({type:'error',error:{name:'APIError',data:{message:a.fail}}}); // exit code 0, as OpenCode can
 else{

@@ -1,10 +1,12 @@
 import {test} from 'node:test';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {setup,clock,git,brief,PASS,fakeAgy,fakeCodex,fakeCopilot,fakeGemini,fakeOpenCode} from '../test-support/chain-setup.mjs';
 import {summary} from '../src/chain/report.js';
 import {loadConfig} from '../src/chain/briefs.js';
+import {runOpenCode} from '../src/chain/opencode.js';
 
 test('starts a fresh session before the context gets too large and passes the work on',async t=>{
   const x=setup(t,[{write:{'a.txt':'half\n'},context:131000,notes:'half done, second half next',hang:true},{write:{'a.txt':'whole\n'}},PASS]);
@@ -177,7 +179,7 @@ test('codex needs its own model, may use xhigh, and has no helper or spending ca
 
 const opencode={program:fakeOpenCode,config:'provider: opencode\nmodel: test/model-1\n'};
 const args=(x,n)=>JSON.parse(fs.readFileSync(path.join(x.play,'args-'+n+'.json'),'utf8'));
-const run=['run','--pure','--auto','--model','test/model-1','--format','json'];
+const run=['run','--print-logs','--log-level','ERROR','--pure','--auto','--model','test/model-1','--format','json'];
 
 test('opencode gets the prompt on standard input and reports context and output; effort is passed only when set',async t=>{
   const x=setup(t,[{write:{'a.txt':'a\n'}},PASS],opencode);
@@ -208,6 +210,20 @@ test('an opencode error event fails a session that exits 0, and is a usage limit
   const y=setup(t,Array(3).fill({fail:'stream broke',output:'429 rate limit quota'}),opencode);
   const failed=await y.run({sleep:c.sleep,poll:600000}).catch(e=>e);
   assert.equal(failed.status,'agent-failed');assert.match(failed.message,/stream broke/);
+});
+
+test('opencode waiting silently at a usage limit counts as a limit; a limit it got past, or another error, does not',async t=>{
+  const limit='AI_APICallError: Free usage limit reached',dir=fs.mkdtempSync(path.join(os.tmpdir(),'hc-oc-'));
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+  const run=async(name,turn,more)=>{
+    const d=path.join(dir,name);fs.mkdirSync(d);fs.writeFileSync(path.join(d,'script.json'),JSON.stringify([turn]));
+    return runOpenCode({argv:[process.execPath,fakeOpenCode,d],model:'test/m',prompt:'x',cwd:d,log:path.join(d,'log.jsonl'),env:process.env,
+      timeoutMs:60000,handoffAt:130000,shouldStop:()=>false,...more});
+  };
+  const [early,late,other,past,full]=await Promise.all([run('early',{log:limit,hang:true},{stallMs:300}),run('late',{log:limit,hang:true},{timeoutMs:5000}),
+    run('other',{log:'socket closed',hang:true},{stallMs:300,timeoutMs:5000}),run('past',{log:limit}),run('full',{log:limit,hang:true,context:131000})]);
+  assert.equal(early.kind,'limit');assert.equal(early.message,limit);
+  assert.deepEqual([late,other,past,full].map(r=>r.kind),['limit','timeout','done','handoff']);
 });
 
 test('opencode needs a provider/model name and has no helper or spending cap',async t=>{
