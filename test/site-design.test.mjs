@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {PROVIDERS} from '../src/chain/providers.js';
 
 const design=fileURLToPath(new URL('../docs/design/site-v7/',import.meta.url));
 const page=readFileSync(join(design,'page.html'),'utf8');
@@ -51,9 +52,10 @@ test('site design: every agent has a logo, and only the providers the runner acc
   const svg=readFileSync(new URL('../'+file,import.meta.url),'utf8');
   assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|href="http|url\(http/);
  }
- const briefs=readFileSync(new URL('../src/chain/briefs.js',import.meta.url),'utf8');
- assert.ok(briefs.includes("['claude','agy'].includes(c.provider)"),'the providers changed: update the agent list on the site');
- assert.deepEqual(items.filter(m=>m[3].startsWith('Runs tasks')).map(m=>m[2]),['Claude Code','Antigravity CLI']);
+ // The site describes the released version. A provider moves from unreleased to onSite when the site says it runs tasks.
+ const onSite={claude:'Claude Code',agy:'Antigravity CLI'},unreleased=['codex','copilot','gemini','opencode'];
+ assert.deepEqual(Object.keys(PROVIDERS).sort(),[...Object.keys(onSite),...unreleased].sort(),'the providers changed: update the agent list on the site');
+ assert.deepEqual(items.filter(m=>m[3].startsWith('Runs tasks')).map(m=>m[2]),Object.values(onSite));
 });
 
 test('site design: the task section names the three routes',()=>{
