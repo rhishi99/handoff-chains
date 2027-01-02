@@ -52,10 +52,10 @@ test('site design: every agent has a logo, and only the providers the runner acc
   const svg=readFileSync(new URL('../'+file,import.meta.url),'utf8');
   assert.match(svg,/<svg/);assert.doesNotMatch(svg,/<script|href="http|url\(http/);
  }
- // The site describes the released version. A provider moves from unreleased to onSite when the site says it runs tasks.
- const onSite={claude:'Claude Code',agy:'Antigravity CLI'},unreleased=['codex','copilot','gemini','opencode'];
- assert.deepEqual(Object.keys(PROVIDERS).sort(),[...Object.keys(onSite),...unreleased].sort(),'the providers changed: update the agent list on the site');
+ const onSite={claude:'Claude Code',agy:'Antigravity CLI',codex:'Codex CLI',opencode:'OpenCode',copilot:'GitHub Copilot CLI',gemini:'Gemini CLI'};
+ assert.deepEqual(Object.keys(PROVIDERS).sort(),Object.keys(onSite).sort(),'the providers changed: update the agent list on the site');
  assert.deepEqual(items.filter(m=>m[3].startsWith('Runs tasks')).map(m=>m[2]),Object.values(onSite));
+ assert.deepEqual(items.filter(m=>m[3].includes('Experimental')).map(m=>m[2]),['OpenCode','Gemini CLI']);
 });
 
 test('site design: the task section names the three routes',()=>{

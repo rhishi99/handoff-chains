@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2027-01-02)
+
+- Chains can run Codex and GitHub Copilot CLI: set `provider: codex` or `provider: copilot` in `chain.yaml`.
+- Experimental: `provider: opencode` and `provider: gemini`. OpenCode reviews have not finished in a live run yet, and Gemini CLI has been tested only against a stand-in.
+- A silent OpenCode wait on a usage limit is treated as a limit, not a timeout.
+- `docs/chains.md` has a table of what each agent reports and accepts. `helper`, `spendCap` and `startup` stay Claude Code only.
+
 ## 0.2.0 (2027-01-01)
 
 - First release on npm: `npm install -g handoff-chains`.

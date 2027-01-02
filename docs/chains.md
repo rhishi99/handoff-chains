@@ -169,9 +169,9 @@ Set `provider` in `chain.yaml`. One chain uses one agent.
 |---|---|---|---|---|
 | `claude` (Claude Code) | Default `sonnet` | Yes | Yes, default `medium` | The only one with `helper`, `spendCap` and `startup` |
 | `codex` (Codex CLI) | `model` required | No | Yes, default `medium` | Runs with approvals and sandbox off |
-| `opencode` (OpenCode) | `model` required, as `provider/model` (`opencode models`) | Yes | Only if you set it; passed as the model variant | Runs with `--pure` |
+| `opencode` (OpenCode, experimental) | `model` required, as `provider/model` (`opencode models`) | Yes | Only if you set it; passed as the model variant | Runs with `--pure` |
 | `copilot` (GitHub Copilot CLI) | Default `auto` | No | Only if you set it | Runs without its built-in GitHub server. The reviewer runs without its edit tools. Reports no token counts |
-| `gemini` (Gemini CLI) | `model` required | No | No | Tested only against a stand-in, not a live session. Run `gemini` once to sign in |
+| `gemini` (Gemini CLI, experimental) | `model` required | No | No | Tested only against a stand-in, not a live session. Run `gemini` once to sign in |
 | `agy` (Antigravity CLI) | `model` required (`agy models`), no `xhigh` names | No | No | Reports no token counts. Gets the prompt as a file in the chain's `logs` folder |
 
 For every agent except Claude Code:

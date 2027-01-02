@@ -1,6 +1,6 @@
 {
   "name": "handoff-chains",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Chained execution of your tasks in AI agents: a folder of task briefs in, one tested branch out",
   "type": "module",
   "license": "MIT",

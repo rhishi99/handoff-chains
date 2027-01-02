@@ -214,7 +214,7 @@ Only the runner itself pushes, and only when `push` is set in `chain.yaml`. It n
 
 ## Using another agent
 
-Set `provider` in `chain.yaml` to `codex`, `opencode`, `copilot`, `gemini` or `agy`. Most also need a `model`.
+Set `provider` in `chain.yaml` to `codex`, `opencode`, `copilot`, `gemini` or `agy`. Most also need a `model`. OpenCode and Gemini CLI are experimental.
 They differ in what they report and accept; see the [table of agents](docs/chains.md#agents).
 
 ## Works with Handoff

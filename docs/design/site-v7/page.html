@@ -94,14 +94,14 @@ footer{padding-block:72px 44px}.foot{display:flex;flex-wrap:wrap;align-items:cen
 
 <section id="how"><div class="w"><h2>How it works</h2><p class="lead">You start it once. Each task gets a new Claude Code session, then your tests, then a review by a second session. You do not have to watch.</p>
 <figure class="flow">/*WIDE*//*TALL*/</figure>
-<h2 style="margin-top:clamp(72px,8vw,112px)">Which AI agents it works with</h2><p class="lead">Two agents can run your tasks today. You choose one for each folder of tasks.</p>
+<h2 style="margin-top:clamp(72px,8vw,112px)">Which AI agents it works with</h2><p class="lead">Six agents can run your tasks. You choose one for each folder of tasks.</p>
 <ul class="agents">
 <li><span class="plate"><img src="../../../site/assets/agents/claude-code.svg" alt="" width="104" height="44"></span><div><h4>Claude Code</h4><p>Runs tasks and reviews. This is the default.</p></div></li>
 <li><span class="plate"><img src="../../../site/assets/agents/antigravity.svg" alt="" width="104" height="44"></span><div><h4>Antigravity CLI</h4><p>Runs tasks and reviews. Set <code>provider: agy</code> and a model.</p></div></li>
-<li><span class="plate"><img src="../../../site/assets/agents/codex-cli.svg" alt="" width="104" height="44"></span><div><h4>Codex CLI</h4><p>Can write the task files with the included skill. Cannot run them yet.</p></div></li>
-<li><span class="plate"><img src="../../../site/assets/agents/opencode.svg" alt="" width="104" height="44"></span><div><h4>OpenCode</h4><p>Can write the task files with the included skill. Cannot run them yet.</p></div></li>
-<li><span class="plate"><img src="../../../site/assets/agents/github-copilot-cli.svg" alt="" width="104" height="44"></span><div><h4>GitHub Copilot CLI</h4><p>Not supported yet.</p></div></li>
-<li><span class="plate"><img src="../../../site/assets/agents/gemini-cli.svg" alt="" width="104" height="44"></span><div><h4>Gemini CLI</h4><p>Not supported yet.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/codex-cli.svg" alt="" width="104" height="44"></span><div><h4>Codex CLI</h4><p>Runs tasks and reviews. Set <code>provider: codex</code> and a model.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/opencode.svg" alt="" width="104" height="44"></span><div><h4>OpenCode</h4><p>Runs tasks and reviews. Set <code>provider: opencode</code> and a model. Experimental.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/github-copilot-cli.svg" alt="" width="104" height="44"></span><div><h4>GitHub Copilot CLI</h4><p>Runs tasks and reviews. Set <code>provider: copilot</code>.</p></div></li>
+<li><span class="plate"><img src="../../../site/assets/agents/gemini-cli.svg" alt="" width="104" height="44"></span><div><h4>Gemini CLI</h4><p>Runs tasks and reviews. Set <code>provider: gemini</code> and a model. Experimental: not yet tested in a live session.</p></div></li>
 <li><span class="plate"><img src="../../../site/assets/agents/cursor.svg" alt="" width="104" height="44"></span><div><h4>Cursor</h4><p>Not supported yet.</p></div></li>
 </ul>
 <p class="also">Our separate tool <a href="https://github.com/rhishi99/handoff">Handoff</a> saves notes between AI sessions and has a skill for all seven. Handoff Chains does not need it and never installs it for you. Names and logos belong to their owners, who are not affiliated with this project.</p></div></section>
@@ -150,7 +150,7 @@ fix(cart): add delivery fee
 <caption id="cmp-cap">Handoff Chains and four similar projects</caption>
 <thead><tr><th scope="col">Feature</th><th scope="col">Handoff Chains</th><th scope="col"><a href="https://github.com/frankbria/ralph-claude-code">frankbria/<wbr>ralph-claude-code</a></th><th scope="col"><a href="https://github.com/kris-hansen/comanda">kris-hansen/<wbr>comanda</a></th><th scope="col"><a href="https://github.com/Fornace/claude-overnight">Fornace/<wbr>claude-overnight</a></th><th scope="col"><a href="https://github.com/hareware-labs/cq">hareware-labs/<wbr>cq</a></th></tr></thead>
 <tbody>
-<tr><th scope="row">AI agents it runs</th><td>Claude Code, Antigravity CLI</td><td>Claude Code</td><td>Claude Code, Gemini CLI, Codex, Kimi Code</td><td>Claude sessions, with models from several providers</td><td>Claude Code</td></tr>
+<tr><th scope="row">AI agents it runs</th><td>Claude Code, Codex, GitHub Copilot CLI, Antigravity CLI; experimental: OpenCode, Gemini CLI</td><td>Claude Code</td><td>Claude Code, Gemini CLI, Codex, Kimi Code</td><td>Claude sessions, with models from several providers</td><td>Claude Code</td></tr>
 <tr><th scope="row">List of tasks</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Workflow files, not a task list</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Plans tasks from one goal, or takes a task file</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
 <tr><th scope="row">New session per task</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td>Keeps one session by default; <code>--no-continue</code> starts fresh</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
 <tr><th scope="row">Waits for the usage limit</th><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> At the 5-hour limit</td><td>Not documented</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span> Waits on rate limits</td><td><span aria-hidden="true">✓</span><span class="sr">Yes</span></td></tr>
@@ -183,7 +183,7 @@ handoff-chains check chains/night</pre></div></li>
   --allow-agent
 handoff-chains status chains/night</pre></div></li></ol>
 <p class="src">Or install from the source: <code class="nw">git clone https://github.com/rhishi99/handoff-chains</code></p>
-<p class="also">You can use Google's Antigravity CLI (<code>agy</code>) in place of Claude Code. Set <code>provider: agy</code> and a model in <code>chain.yaml</code>.</p></div></section>
+<p class="also">You can use another agent in place of Claude Code. Set <code>provider</code> in <code>chain.yaml</code> to <code>codex</code>, <code>copilot</code>, <code>agy</code>, <code>opencode</code> or <code>gemini</code>. Most also need a <code>model</code>.</p></div></section>
 <footer><div class="w foot"><a class="logo" href="#"><svg aria-hidden="true"><use href="#steps"/></svg>handoff chains</a><span>Free, MIT licensed</span><a href="https://github.com/rhishi99/handoff-chains">Source on GitHub</a><a href="https://github.com/rhishi99/handoff">Handoff: notes between AI sessions</a><button class="pause">Pause motion</button></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>{
